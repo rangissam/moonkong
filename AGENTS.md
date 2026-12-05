@@ -1,0 +1,44 @@
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
+
+## What Lovable manages
+
+Rules outside this block are the project's own. Change the pieces below in
+Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
+connected, `send_message` asks Lovable to do it; otherwise ask the user to
+use the editor.
+
+- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+  Ask Lovable to change the schema.
+- **Generated files.** Do not edit a file whose header says it is automatically
+  generated.
+- **AI gateway.** Keep model calls on Lovable's gateway, and keep
+  `LOVABLE_API_KEY` out of browser code.
+- **Connectors.** Lovable provides native connectors. `list_connectors` shows
+  which are enabled; `add_connector` only returns the dashboard link. When a
+  connector is enabled, calls go through the connector gateway and need
+  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
+  own key and store it in Secrets.
+- **Secrets.** Lovable manages them. Do not put secret values in the repo.
+<!-- LOVABLE:END -->
+
+## Project rules
+
+- Screens currently read sample data through `queryOptions` in `src/lib/mock-store.ts` (keys start with `"mock"`); replacing a mock query with a Cloud query must keep the same return shape so pages stay unchanged. Why: this stage is screens-only with sample data.
+- Every list/detail page handles loading, empty, and error explicitly with `components/app/states.tsx`; mock fetches go through `mockFetch` so the preview switcher can force each state. Why: user requires all three states on every screen.
+- Roles live in protected `public.user_roles`, populated by the signup trigger and changed only by database administrators; role layouts fetch fresh `meQueryOptions` before navigation. Why: editable metadata and stale route caches must not grant access.
+- Students may only ever receive `status = 'approved'` sentences: enforced by RLS plus a DB trigger that forces AI inserts to `pending`, and by `visibleToStudents` on the client. Why: AI sentences stay hidden until a teacher approves them.
+- Quiz, blank, label and streak rules are pure functions in `src/lib/{quiz,blank,labels,gamification}.ts`, covered by `src/test/rules.test.ts`. Why: keeps the rules testable without UI.
+- AI model calls go only through server functions (`createServerFn`) using `@lovable.dev/ai-gateway`; never from the browser.
+
+- `learning_records` stores per-account card and quiz events independently of sample curriculum IDs; browser queries rely on RLS and database constraints, never shared in-memory progress. Why: sample lessons remain available without mixing users’ real records.
+
+- Teacher sets, words and the sentence bank use `src/lib/catalog.ts` (Cloud, query keys start with `"catalog"`); sentences live in `bank_sentences` and attach to words via `word_sentence_links` (method/form/score/status). Exact-match links auto-approve, AI links are forced pending by trigger. Why: one sentence can serve many words and students see only approved links.
+- Bulk paste parsing and exact-match linking are pure functions in `src/lib/paste-parse.ts`, tested in `src/test/paste-parse.test.ts`. Why: bad lines are reported by number while valid lines still save.

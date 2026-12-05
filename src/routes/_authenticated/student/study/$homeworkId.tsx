@@ -1,0 +1,135 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowLeft, ChevronLeft, ChevronRight, PencilLine, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { HighlightedSentence } from "@/components/app/highlighted-sentence";
+import { SourceBadge } from "@/components/app/labels";
+import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
+import { partOfSpeechLabel } from "@/lib/labels";
+import { recordCardsStudied, studentHomeworkQuery } from "@/lib/mock-store";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_authenticated/student/study/$homeworkId")({
+  head: () => ({
+    meta: [
+      { title: "카드 학습 — 문장단어" },
+      { name: "description", content: "단어 카드를 넘기며 교과서 문장 속 쓰임을 익혀요." },
+      { property: "og:title", content: "카드 학습 — 문장단어" },
+      { property: "og:description", content: "단어 카드로 문장 속 쓰임을 익혀요." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: StudyPage,
+});
+
+function StudyPage() {
+  const { homeworkId } = Route.useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const query = useQuery(studentHomeworkQuery(homeworkId));
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const back = (
+    <Link to="/student" className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground">
+      <ArrowLeft className="size-4" /> 내 숙제
+    </Link>
+  );
+
+  if (query.isPending) return <div className="mx-auto max-w-xl"><div className="mb-4">{back}</div><LoadingState rows={1} /></div>;
+  if (query.isError) return <div className="mx-auto max-w-xl"><div className="mb-4">{back}</div><ErrorState title="카드를 불러오지 못했어요" onRetry={() => void query.refetch()} /></div>;
+  if (!query.data) return <div className="mx-auto max-w-xl"><div className="mb-4">{back}</div><EmptyState title="숙제를 찾을 수 없어요" action={<Button asChild variant="outline"><Link to="/student">내 숙제로</Link></Button>} /></div>;
+
+  const { homework, words, sentences } = query.data;
+  if (words.length === 0)
+    return <div className="mx-auto max-w-xl"><div className="mb-4">{back}</div><EmptyState title="아직 카드가 없어요" description="선생님이 단어를 넣으면 카드가 생겨요." /></div>;
+
+  const word = words[Math.min(index, words.length - 1)];
+  if (!word) return null;
+  const wordSentences = sentences.filter((s) => s.wordId === word.id);
+  const isLast = index === words.length - 1;
+
+  const go = (next: number) => {
+    setFlipped(false);
+    setIndex(Math.max(0, Math.min(words.length - 1, next)));
+  };
+
+  async function finish() {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await recordCardsStudied(homeworkId, words.length);
+      await queryClient.invalidateQueries({ queryKey: ["mock", "student"] });
+      toast.success(`카드 ${words.length}장을 다 봤어요!`);
+      void navigate({ to: "/student/quiz/$homeworkId", params: { homeworkId } });
+    } catch { toast.error("학습 기록을 저장하지 못했어요. 다시 시도해 주세요."); }
+    finally { setSaving(false); }
+  }
+
+  return (
+    <div className="mx-auto max-w-xl">
+      <div className="mb-4 flex items-center justify-between">{back}<span className="text-sm font-bold">{index + 1} / {words.length}</span></div>
+      <h1 className="text-xl font-extrabold">{homework.title}</h1>
+      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((index + 1) / words.length) * 100}%` }} />
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setFlipped((f) => !f)}
+        aria-label={flipped ? "단어 면 보기" : "뜻과 문장 보기"}
+        className={cn(
+          "mt-6 flex min-h-[22rem] w-full flex-col rounded-[2rem] border-2 p-6 text-left shadow-[var(--shadow-soft)] transition-colors sm:p-8",
+          flipped ? "border-primary/30 bg-card" : "border-transparent bg-card",
+        )}
+      >
+        {!flipped ? (
+          <div className="flex flex-1 flex-col items-center justify-center text-center">
+            <span className="text-xs font-semibold text-muted-foreground">{partOfSpeechLabel(word.partOfSpeech)}</span>
+            <span lang="en" className="font-en mt-2 text-5xl font-bold">{word.word}</span>
+            <span className="mt-8 inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground"><RotateCcw className="size-3.5" /> 눌러서 뜻과 문장 보기</span>
+          </div>
+        ) : (
+          <div className="flex flex-1 flex-col">
+            <div className="flex items-baseline gap-3">
+              <span lang="en" className="font-en text-2xl font-bold">{word.word}</span>
+              <span className="text-lg font-bold text-primary">{word.meaning}</span>
+            </div>
+            <div className="mt-5 space-y-4">
+              {wordSentences.length === 0 ? (
+                <p className="text-sm text-muted-foreground">아직 공개된 문장이 없어요.</p>
+              ) : (
+                wordSentences.map((s) => (
+                  <div key={s.id} className="rounded-2xl bg-muted/60 p-4">
+                    <SourceBadge source={s.source} unit={s.unit} />
+                    <HighlightedSentence text={s.text} form={s.answerForm} className="mt-2" />
+                    {s.translation && <p className="mt-1 text-sm text-muted-foreground">{s.translation}</p>}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      </button>
+
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <Button variant="outline" size="lg" onClick={() => go(index - 1)} disabled={index === 0}>
+          <ChevronLeft /> 이전
+        </Button>
+        {isLast ? (
+          <Button size="lg" onClick={finish} disabled={saving}>
+            <PencilLine /> {saving ? "저장 중이에요" : "퀴즈 풀기"}
+          </Button>
+        ) : (
+          <Button size="lg" onClick={() => go(index + 1)}>
+            다음 <ChevronRight />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

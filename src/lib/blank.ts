@@ -1,0 +1,76 @@
+const TOKEN_RE = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
+const SUFFIXES = ["s", "es", "d", "ed", "ing", "er", "est", "ly", "ies", "ied", "ier", "iest"];
+
+function matchesInflection(lower: string, stem: string, lastChar: string): boolean {
+  if (!lower.startsWith(stem)) return false;
+  const rest = lower.slice(stem.length);
+  if (SUFFIXES.includes(rest)) return true;
+  // doubled final consonant: stop -> stopped, plan -> planning
+  return rest.length >= 3 && rest[0] === lastChar && SUFFIXES.includes(rest.slice(1));
+}
+
+/**
+ * Finds the form of `word` used in `sentence` (e.g. "decide" -> "decided").
+ * Returns null when no regular form is found (irregular forms must be typed by the teacher).
+ */
+export function findWordForm(sentence: string, word: string): string | null {
+  const target = word.trim().toLowerCase();
+  if (!target) return null;
+  if (/\s/.test(target)) {
+    const idx = sentence.toLowerCase().indexOf(target);
+    return idx >= 0 ? sentence.slice(idx, idx + target.length) : null;
+  }
+  const tokens = sentence.match(TOKEN_RE) ?? [];
+  const exact = tokens.find((t) => t.toLowerCase() === target);
+  if (exact) return exact;
+  const lastChar = target.slice(-1);
+  const stems = [target];
+  if (target.endsWith("e")) stems.push(target.slice(0, -1));
+  if (target.endsWith("y")) stems.push(`${target.slice(0, -1)}i`);
+  for (const token of tokens) {
+    const lower = token.toLowerCase();
+    if (stems.some((s) => matchesInflection(lower, s, lastChar))) return token;
+  }
+  return null;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export interface BlankParts {
+  before: string;
+  answer: string;
+  after: string;
+}
+
+/** Splits a sentence around the first whole-word occurrence of `form`. */
+export function makeBlank(sentence: string, form: string): BlankParts | null {
+  const f = form.trim();
+  if (!f) return null;
+  const re = new RegExp(`(^|[^A-Za-z])(${escapeRegExp(f)})(?![A-Za-z])`, "i");
+  const m = re.exec(sentence);
+  if (!m || m[1] === undefined || m[2] === undefined) return null;
+  const start = m.index + m[1].length;
+  return {
+    before: sentence.slice(0, start),
+    answer: sentence.slice(start, start + m[2].length),
+    after: sentence.slice(start + m[2].length),
+  };
+}
+
+export function normalizeAnswer(value: string): string {
+  return value.trim().toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ");
+}
+
+export function isAnswerCorrect(input: string, answer: string): boolean {
+  return normalizeAnswer(input) !== "" && normalizeAnswer(input) === normalizeAnswer(answer);
+}
+
+/** "d _ _ _ _ _ _ _" style hint: first letter plus one underscore per remaining letter. */
+export function letterHint(answer: string): string {
+  return answer
+    .split("")
+    .map((ch, i) => (i === 0 ? ch.toLowerCase() : /[A-Za-z]/.test(ch) ? "_" : ch))
+    .join(" ");
+}
