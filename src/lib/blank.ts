@@ -70,9 +70,10 @@ export function isAnswerCorrect(input: string, answer: string): boolean {
 export type TypedAnswerGrade = "correct" | "base-form" | "incorrect";
 
 /** 문장 속 형태가 정답이며, 원형만 쓴 경우에는 오답 공개 없이 한 번 더 입력하게 한다. */
-export function gradeTypedAnswer(input: string, answerForm: string, baseWord: string): TypedAnswerGrade {
+export function gradeTypedAnswer(input: string, answerForm: string, baseWord: string, baseFormAlreadyAttempted = false): TypedAnswerGrade {
   if (isAnswerCorrect(input, answerForm)) return "correct";
   if (
+    !baseFormAlreadyAttempted &&
     normalizeAnswer(input) !== "" &&
     normalizeAnswer(input) === normalizeAnswer(baseWord) &&
     normalizeAnswer(answerForm) !== normalizeAnswer(baseWord)

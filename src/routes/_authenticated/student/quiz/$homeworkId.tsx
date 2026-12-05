@@ -144,7 +144,7 @@ function QuizPage() {
         return;
       }
       if (!typed.trim()) return;
-      const grade = gradeTypedAnswer(typed, item.answer, item.word);
+      const grade = gradeTypedAnswer(typed, item.answer, item.word, baseFormAttempt);
       if (grade === "base-form") {
         setBaseFormAttempt(true);
         setFeedback("base-form");
@@ -193,7 +193,7 @@ function QuizPage() {
           )}
         </div>
         {showHints && !answered && (
-          <ol className="mt-4 grid grid-cols-2 gap-2" aria-label="단어 보기">
+          <ol className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label="단어 보기">
             {item.choices.map((choice, choiceIndex) => (
               <li key={choice} lang="en" className="font-en rounded-2xl border bg-card px-4 py-3 text-center text-lg">
                 <span className="mr-2 text-xs text-muted-foreground">{choiceIndex + 1}</span>{choice}

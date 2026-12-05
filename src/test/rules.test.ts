@@ -56,6 +56,7 @@ describe("빈칸 만들기와 채점", () => {
     expect(gradeTypedAnswer("  GO ", "went", "go")).toBe("base-form");
     expect(gradeTypedAnswer(" Went ", "went", "go")).toBe("correct");
     expect(gradeTypedAnswer("goed", "went", "go")).toBe("incorrect");
+    expect(gradeTypedAnswer("go", "went", "go", true)).toBe("incorrect");
   });
   it("문장 속 형태가 원형과 같으면 원형 입력도 바로 정답이다", () => {
     expect(gradeTypedAnswer(" go ", "go", "go")).toBe("correct");

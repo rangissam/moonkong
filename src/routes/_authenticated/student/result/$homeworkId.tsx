@@ -95,7 +95,7 @@ function ResultPage() {
                 <p className="mt-2 text-sm text-muted-foreground">입력한 답: <b lang="en" className="font-en text-foreground">{answer.answer}</b></p>
                 {(answer.baseFormAttempt || answer.hintUsed) && (
                   <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                    {answer.baseFormAttempt && <span className="rounded-full bg-highlight/20 px-2.5 py-1">원형을 입력하고 형태를 고쳤어요</span>}
+                    {answer.baseFormAttempt && <span className="rounded-full bg-highlight/20 px-2.5 py-1">원형을 먼저 입력했어요</span>}
                     {answer.hintUsed && <span className="rounded-full bg-muted px-2.5 py-1">힌트 사용</span>}
                   </div>
                 )}
