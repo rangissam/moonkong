@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { averagePercent, latestSubmissions, parseQuizAnswers, studyDays } from "@/lib/homeworks";
+import { averagePercent, firstClassGrade, joinErrorMessage, latestSubmissions, parseQuizAnswers, studyDays } from "@/lib/homeworks";
 
 function submission(over: { id: string; homework_id: string; student_id: string; created_at: string; score?: number; total?: number; answers?: unknown }) {
   return { id: over.id, homework_id: over.homework_id, student_id: over.student_id, created_at: over.created_at, score: over.score ?? 0, total: over.total ?? 0, answers: over.answers ?? [] };
@@ -53,5 +53,15 @@ describe("숙제 제출 규칙", () => {
     ]);
     expect(days.length).toBe(2);
     expect(days.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))).toBe(true);
+  });
+
+  it("첫 반 학년은 가장 최근 세트 학년, 세트가 없으면 1학년", () => {
+    expect(firstClassGrade([2, 3])).toBe(2);
+    expect(firstClassGrade([])).toBe(1);
+  });
+
+  it("틀린 참여 코드는 한국어 안내로 바뀐다", () => {
+    expect(joinErrorMessage("참여 코드를 찾을 수 없어요")).toBe("참여 코드가 맞지 않아요. 선생님께 다시 확인해 주세요.");
+    expect(joinErrorMessage("학생만 반에 참여할 수 있어요")).toBe("학생 계정만 반에 참여할 수 있어요.");
   });
 });

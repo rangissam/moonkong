@@ -183,11 +183,47 @@ export const studentClassesQuery = () =>
       }, []),
   });
 
-export async function joinClass(code: string) {
+/** 참여 실패 메시지를 학생용 한국어 안내로 바꾼다. */
+export function joinErrorMessage(raw: string | undefined): string {
+  const m = raw ?? "";
+  if (m.includes("참여 코드를 찾을 수 없어요")) return "참여 코드가 맞지 않아요. 선생님께 다시 확인해 주세요.";
+  if (m.includes("학생만")) return "학생 계정만 반에 참여할 수 있어요.";
+  if (m.includes("로그인")) return "로그인이 필요해요. 다시 로그인해 주세요.";
+  return "반에 참여하지 못했어요. 잠시 후 다시 시도해 주세요.";
+}
+
+/** 반에 참여한다. 이미 참여한 반이면 알려 준다. */
+export async function joinClass(code: string, alreadyJoinedIds: string[] = []) {
   const trimmed = code.trim();
   if (!trimmed) fail("참여 코드를 입력해 주세요.");
-  const { error } = await supabase.rpc("join_class", { _code: trimmed });
-  if (error) fail("반에 참여하지 못했어요. 참여 코드를 다시 확인해 주세요.");
+  const { data, error } = await supabase.rpc("join_class", { _code: trimmed });
+  if (error) fail(joinErrorMessage(error.message));
+  if (data && alreadyJoinedIds.includes(data)) fail("이미 참여한 반이에요.");
+}
+
+/** 첫 반 기본 학년: 가장 최근 세트의 학년, 없으면 1학년. */
+export function firstClassGrade(setGradesNewestFirst: number[]): Grade {
+  const g = setGradesNewestFirst.find((x) => x >= 1 && x <= 3);
+  return (g ?? 1) as Grade;
+}
+
+let ensuring: Promise<void> | null = null;
+/** 교사의 반이 하나도 없으면 "우리 반"을 한 번만 만든다. */
+export function ensureTeacherClass(): Promise<void> {
+  if (!ensuring) {
+    ensuring = (async () => {
+      const uid = await myId();
+      const { count, error } = await supabase.from("classes").select("id", { count: "exact", head: true }).eq("teacher_id", uid);
+      if (error) fail("반을 확인하지 못했어요.");
+      if ((count ?? 0) > 0) return;
+      const { data: sets } = await supabase.from("word_sets").select("grade").eq("teacher_id", uid).order("created_at", { ascending: false }).limit(1);
+      await createClass({ name: "우리 반", grade: firstClassGrade((sets ?? []).map((r) => r.grade)) });
+    })().catch((e: unknown) => {
+      ensuring = null;
+      throw e;
+    });
+  }
+  return ensuring;
 }
 
 // ---------- 교사: 숙제 ----------

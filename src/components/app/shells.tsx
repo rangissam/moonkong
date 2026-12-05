@@ -4,6 +4,7 @@ import { BarChart3, Layers, LogOut, Library, School } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "./brand";
 import { PreviewSwitcher } from "./preview-switcher";
+import { ClassCodeBanner } from "./class-code-banner";
 import { useSignOut } from "@/hooks/use-sign-out";
 import type { Me } from "@/lib/me";
 
@@ -60,6 +61,7 @@ export function TeacherShell({ me, children }: { me: Me; children: ReactNode }) 
           ))}
         </nav>
       </header>
+      <ClassCodeBanner />
       <main className="mx-auto max-w-7xl px-6 py-10">{children}</main>
       <footer className="mx-auto max-w-7xl px-6 pb-10">
         <PreviewSwitcher />

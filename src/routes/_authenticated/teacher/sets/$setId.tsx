@@ -18,6 +18,7 @@ import { describeErrors, parseWordLines } from "@/lib/paste-parse";
 import type { Sentence, WordSet } from "@/lib/types";
 import { addWords, deleteLink, deleteWord, teacherSetDetailQuery, type SetDetail } from "@/lib/catalog";
 import { AIExampleEditor, AIExampleGenerator } from "@/components/app/ai-examples";
+import { NewHomeworkDialog } from "@/components/app/assign-homework";
 import { SentenceFinder } from "@/components/app/sentence-finder";
 import { cn } from "@/lib/utils";
 
@@ -74,6 +75,7 @@ function SetDetailPage() {
         eyebrow={<div className="flex items-center gap-3">{back}<LevelTag grade={set.grade} unit={set.unit} /></div>}
         title={set.title}
         description={set.description}
+        actions={<NewHomeworkDialog fixedSetId={set.id} defaultTitle={`${set.title} 숙제`} missingWords={all.filter((w) => !w.sentences.some((s) => s.status === "approved")).length} />}
       />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">

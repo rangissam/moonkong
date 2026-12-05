@@ -40,13 +40,16 @@ function JoinClassCard() {
   const classes = useQuery(studentClassesQuery());
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const mine = classes.data ?? [];
+  const hasClass = mine.length > 0;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!code.trim()) return void toast.error("참여 코드를 입력해 주세요.");
     setBusy(true);
     try {
-      await joinClass(code);
+      await joinClass(code, mine.map((c) => c.id));
       toast.success("반에 참여했어요. 선생님이 낸 숙제가 보여요.");
       setCode("");
       void queryClient.invalidateQueries({ queryKey: homeworkKeys.all });
@@ -56,8 +59,6 @@ function JoinClassCard() {
       setBusy(false);
     }
   }
-
-  const mine = classes.data ?? [];
 
   return (
     <section className="rounded-3xl border bg-card p-5 shadow-[var(--shadow-soft)]">
@@ -79,6 +80,11 @@ function JoinClassCard() {
           ))}
         </ul>
       )}
+      {hasClass && !showForm ? (
+        <button type="button" onClick={() => setShowForm(true)} className="mt-3 text-sm font-semibold text-primary">
+          다른 반 참여
+        </button>
+      ) : (
       <form onSubmit={(e) => void submit(e)} className="mt-4 flex flex-col gap-2 sm:flex-row">
         <Input
           value={code}
@@ -94,12 +100,15 @@ function JoinClassCard() {
           {busy ? "참여 중…" : "반 참여"}
         </Button>
       </form>
+      )}
     </section>
   );
 }
 
 function StudentHome() {
   const query = useQuery(studentHomeQuery());
+  const classes = useQuery(studentClassesQuery());
+  const noClass = classes.isSuccess && classes.data.length === 0;
   const [filter, setFilter] = useState(EMPTY_FILTER);
   const [tab, setTab] = useState<"todo" | "done">("todo");
 
@@ -124,6 +133,7 @@ function StudentHome() {
 
   return (
     <div className="space-y-6">
+      {noClass && <JoinClassCard />}
       {/* Progress header */}
       <section className="rounded-[2rem] border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6">
         <div className="flex items-center gap-3">
@@ -164,7 +174,7 @@ function StudentHome() {
         </div>
       </section>
 
-      <JoinClassCard />
+      {!noClass && <JoinClassCard />}
 
       {/* Homework list */}
       <section>
@@ -184,7 +194,9 @@ function StudentHome() {
         </div>
 
         <div className="mt-4">
-          {data.homeworks.length === 0 ? (
+          {noClass ? (
+            <EmptyState icon={<School className="size-7" />} title="아직 참여한 반이 없어요" description="반에 참여하면 선생님이 낸 숙제가 보여요. 위 칸에 참여 코드를 입력해 주세요." />
+          ) : data.homeworks.length === 0 ? (
             <EmptyState icon={<BookMarked className="size-7" />} title="아직 받은 숙제가 없어요" description="선생님이 숙제를 내면 여기에 나타나요." />
           ) : shown.length === 0 ? (
             <EmptyState
