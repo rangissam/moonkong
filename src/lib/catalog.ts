@@ -121,7 +121,7 @@ export async function addWords(set: WordSet, items: ParsedWord[]) {
   const uid = await myId();
   const { data, error } = await supabase.from("words").insert(items.map((i) => ({ set_id: set.id, word: i.word, meaning: i.meaning, part_of_speech: i.partOfSpeech }))).select("id,word");
   if (error) fail("단어를 저장하지 못했어요.");
-  const bank = await supabase.from("bank_sentences").select("id,text").eq("teacher_id", uid).eq("grade", set.grade);
+  const bank = await supabase.from("bank_sentences").select("id,text").eq("teacher_id", uid).eq("grade", set.grade).eq("source", "textbook");
   if (bank.error) fail("문장 은행을 불러오지 못했어요.");
   return { added: data.length, linked: await insertExactLinks(data, bank.data) };
 }

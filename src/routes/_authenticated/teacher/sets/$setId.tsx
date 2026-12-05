@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, EyeOff, Plus, Search, Sparkles, Trash2, WandSparkles } from "lucide-react";
+import { ArrowLeft, BookOpen, EyeOff, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { partOfSpeechLabel } from "@/lib/labels";
 import { describeErrors, parseWordLines } from "@/lib/paste-parse";
 import type { Sentence, WordSet } from "@/lib/types";
 import { addWords, deleteLink, deleteWord, teacherSetDetailQuery, type SetDetail } from "@/lib/catalog";
+import { AIExampleEditor, AIExampleGenerator } from "@/components/app/ai-examples";
 import { SentenceFinder } from "@/components/app/sentence-finder";
 import { cn } from "@/lib/utils";
 
@@ -98,7 +99,7 @@ function SetDetailPage() {
             ) : words.length === 0 ? (
               <EmptyState title="조건에 맞는 단어가 없어요" action={<Button variant="outline" onClick={() => { setQ(""); setWf("all"); }}>필터 초기화</Button>} />
             ) : (
-              words.map((w) => <WordCard key={w.id} word={w} />)
+              words.map((w) => <WordCard key={w.id} word={w} grade={set.grade} />)
             )}
           </div>
         </div>
@@ -122,7 +123,7 @@ function SetDetailPage() {
 
 const METHOD_LABEL: Record<string, string> = { exact: "글자 일치", semantic: "의미 검색", ai: "AI 예문" };
 
-function WordCard({ word }: { word: SetDetail["words"][number] }) {
+function WordCard({ word, grade }: { word: SetDetail["words"][number]; grade: WordSet["grade"] }) {
   const queryClient = useQueryClient();
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["catalog"] });
   const onError = (e: Error) => toast.error(e.message);
@@ -156,9 +157,7 @@ function WordCard({ word }: { word: SetDetail["words"][number] }) {
         <Button asChild variant="outline" size="sm">
           <Link to="/teacher/sentences"><BookOpen /> 문장 은행에서 교과서 문장 등록</Link>
         </Button>
-        <Button variant="outline" size="sm" onClick={() => toast("AI 예문 만들기는 다음 단계에서 연결돼요.", { description: "만들어진 예문은 승인 대기로 들어와요." })}>
-          <WandSparkles /> AI 예문 만들기
-        </Button>
+        <AIExampleGenerator word={word} grade={grade} />
       </div>
     </article>
   );
@@ -177,6 +176,7 @@ function LinkItem({ s, onDelete }: { s: Sentence; onDelete: () => void }) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">문장 속 형태: <b lang="en" className="font-en text-foreground">{s.answerForm}</b></span>
         <div className="flex items-center gap-2">
+          <AIExampleEditor sentence={s} />
           <ApproveButtons sentence={s} />
           <Button variant="ghost" size="sm" aria-label="연결 삭제" onClick={onDelete}><Trash2 /></Button>
         </div>

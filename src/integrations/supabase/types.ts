@@ -530,9 +530,22 @@ export type Database = {
         Args: { _user_id: string; _word_id: string }
         Returns: boolean
       }
+      save_ai_sentence_pair: {
+        Args: { examples: Json; target_word_id: string }
+        Returns: undefined
+      }
       sentence_has_visible_link: {
         Args: { _sentence_id: string; _user_id: string }
         Returns: boolean
+      }
+      update_ai_sentence_draft: {
+        Args: {
+          answer_form: string
+          sentence_text: string
+          sentence_translation: string
+          target_link_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

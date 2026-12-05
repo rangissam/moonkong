@@ -45,3 +45,5 @@ use the editor.
 - Classes, homeworks and quiz submissions use `src/lib/homeworks.ts` (Cloud, keys `"homework"`); a quiz result is one `homework_submissions` row per attempt, and the teacher's roster comes from `class_members`. Why: results must be counted per class member, and students only reach a homework through a class they joined with a code.
 
 - Semantic sentence search lives in `semantic.functions.ts`, uses teacher-authenticated Gemini Embedding 2 native vectors, and only returns owner textbook candidates excluding every existing link. Atomic embedding claims prevent duplicate generation; semantic links require explicit teacher action and validated in-sentence forms. Why: preserve exact matching and keep search private and review-driven.
+
+- AI example generation and draft edits use authenticated `ai-examples.functions.ts` and atomic owner-scoped database RPCs; model output is validated in `ai-examples.ts`, new AI links stay pending, and exact matching reads only textbook rows. Why: prevent partial saves and unreviewed AI content from reaching students.

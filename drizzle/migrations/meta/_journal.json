@@ -15,6 +15,13 @@
       "when": 1796457851079,
       "tag": "0001_allow_rejected_semantic_without_form",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796458332861,
+      "tag": "0002_ai_sentence_drafts",
+      "breakpoints": true
     }
   ]
 }
