@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { averagePercent, firstClassGrade, joinErrorMessage, latestSubmissions, parseQuizAnswers, studyDays } from "@/lib/homeworks";
+import { averagePercent, firstClassGrade, joinErrorMessage, latestSubmissions, parseQuizAnswers, studyDays, summarizeQuizAnswers, wordFirstTryAccuracy } from "@/lib/homeworks";
 
 function submission(over: { id: string; homework_id: string; student_id: string; created_at: string; score?: number; total?: number; answers?: unknown }) {
   return { id: over.id, homework_id: over.homework_id, student_id: over.student_id, created_at: over.created_at, score: over.score ?? 0, total: over.total ?? 0, answers: over.answers ?? [] };
@@ -9,19 +9,43 @@ function submission(over: { id: string; homework_id: string; student_id: string;
 describe("숙제 제출 규칙", () => {
   it("제출 answers에서 틀린 단어와 복습 정답 수를 읽는다", () => {
     const a = parseQuizAnswers({ wrongWordIds: ["w1", "w2"], reviewCorrect: 1 });
-    expect(a.wrongWordIds).toEqual(["w1", "w2"]);
-    expect(a.reviewCorrect).toBe(1);
+    expect(a).toEqual({ wrongWordIds: ["w1", "w2"], reviewCorrect: 1, answers: [] });
   });
 
   it("모양이 이상한 answers는 빈 결과로 다룬다", () => {
-    expect(parseQuizAnswers(null)).toEqual({ wrongWordIds: [], reviewCorrect: 0 });
-    expect(parseQuizAnswers([])).toEqual({ wrongWordIds: [], reviewCorrect: 0 });
-    expect(parseQuizAnswers("nope")).toEqual({ wrongWordIds: [], reviewCorrect: 0 });
-    expect(parseQuizAnswers({ wrongWordIds: "w1", reviewCorrect: "3" })).toEqual({ wrongWordIds: [], reviewCorrect: 0 });
+    expect(parseQuizAnswers(null)).toEqual({ wrongWordIds: [], reviewCorrect: 0, answers: [] });
+    expect(parseQuizAnswers([])).toEqual({ wrongWordIds: [], reviewCorrect: 0, answers: [] });
+    expect(parseQuizAnswers("nope")).toEqual({ wrongWordIds: [], reviewCorrect: 0, answers: [] });
+    expect(parseQuizAnswers({ wrongWordIds: "w1", reviewCorrect: "3" })).toEqual({ wrongWordIds: [], reviewCorrect: 0, answers: [] });
   });
 
   it("answers 속 문자열이 아닌 단어 id는 버린다", () => {
     expect(parseQuizAnswers({ wrongWordIds: ["w1", 7, null], reviewCorrect: 2 }).wrongWordIds).toEqual(["w1"]);
+  });
+
+  it("원형을 먼저 입력하고 고친 문제는 첫 시도 오답으로 기록한다", () => {
+    const answers = [
+      { wordId: "w-go", word: "go", answer: "went", firstTryCorrect: false, baseFormAttempt: true, hintUsed: false },
+      { wordId: "w-play", word: "play", answer: "played", firstTryCorrect: true, baseFormAttempt: false, hintUsed: true },
+    ];
+    expect(summarizeQuizAnswers(answers)).toEqual({ total: 2, firstTryCorrect: 1, wrongWordIds: ["w-go"] });
+    const parsed = parseQuizAnswers({ answers, wrongWordIds: ["ignored"], reviewCorrect: 0 });
+    expect(parsed.answers).toEqual(answers);
+    expect(parsed.wrongWordIds).toEqual(["w-go"]);
+  });
+
+  it("단어별 첫 시도 정답률을 낮은 순으로 계산한다", () => {
+    const words = [
+      { id: "w-go", setId: "set", word: "go", meaning: "가다", partOfSpeech: "동사" },
+      { id: "w-play", setId: "set", word: "play", meaning: "놀다", partOfSpeech: "동사" },
+    ];
+    const go = (firstTryCorrect: boolean) => ({ wordId: "w-go", word: "go", answer: "went", firstTryCorrect, baseFormAttempt: !firstTryCorrect, hintUsed: false });
+    const play = { wordId: "w-play", word: "play", answer: "played", firstTryCorrect: true, baseFormAttempt: false, hintUsed: false };
+    const accuracy = wordFirstTryAccuracy([{ answers: [go(false), play] }, { answers: [go(true)] }], words);
+    expect(accuracy.map((item) => [item.word.id, item.percent, item.correct, item.attempts])).toEqual([
+      ["w-go", 50, 1, 2],
+      ["w-play", 100, 1, 1],
+    ]);
   });
 
   it("숙제·학생마다 가장 최근 제출만 남긴다", () => {

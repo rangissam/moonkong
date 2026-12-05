@@ -44,6 +44,15 @@ export interface Homework {
   dueDate: string;
 }
 
+export interface QuizAnswerRecord {
+  wordId: string;
+  word: string;
+  answer: string;
+  firstTryCorrect: boolean;
+  baseFormAttempt: boolean;
+  hintUsed: boolean;
+}
+
 export interface StudentResult {
   studentId?: string;
   cardsStudied?: number;
@@ -53,4 +62,5 @@ export interface StudentResult {
   total: number;
   submittedAt: string | null;
   wrongWordIds: string[];
+  answers: QuizAnswerRecord[];
 }

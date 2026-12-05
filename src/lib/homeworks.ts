@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { mockFetch } from "./preview-state";
 import { writeLearningRecord, type LearningRecord } from "./learning-records";
 import { visibleToStudents } from "./quiz";
-import type { Grade, Homework, LinkMethod, Sentence, SentenceStatus, StudentResult, Word, WordSet } from "./types";
+import type { Grade, Homework, LinkMethod, QuizAnswerRecord, Sentence, SentenceStatus, StudentResult, Word, WordSet } from "./types";
 
 // 교사·학생의 실제 숙제 데이터 (Lovable Cloud). 화면 모양은 예시 데이터 시절과 같다.
 export const homeworkKeys = { all: ["homework"] as const };
@@ -66,17 +66,81 @@ const toSentence = (l: LinkRow): Sentence => ({
 export interface QuizAnswers {
   wrongWordIds: string[];
   reviewCorrect: number;
+  answers: QuizAnswerRecord[];
+}
+
+function parseAnswerRecord(raw: unknown): QuizAnswerRecord | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  if (
+    typeof o["wordId"] !== "string" ||
+    typeof o["word"] !== "string" ||
+    typeof o["answer"] !== "string" ||
+    typeof o["firstTryCorrect"] !== "boolean" ||
+    typeof o["baseFormAttempt"] !== "boolean" ||
+    typeof o["hintUsed"] !== "boolean"
+  ) return null;
+  return {
+    wordId: o["wordId"],
+    word: o["word"],
+    answer: o["answer"],
+    firstTryCorrect: o["firstTryCorrect"],
+    baseFormAttempt: o["baseFormAttempt"],
+    hintUsed: o["hintUsed"],
+  };
 }
 
 /** 제출의 answers(jsonb)를 함부로 믿지 않고 안전한 형태로 읽는다. */
 export function parseQuizAnswers(raw: unknown): QuizAnswers {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { wrongWordIds: [], reviewCorrect: 0 };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { wrongWordIds: [], reviewCorrect: 0, answers: [] };
   const o = raw as Record<string, unknown>;
   const rawIds = o["wrongWordIds"];
   const rawReview = o["reviewCorrect"];
-  const ids = Array.isArray(rawIds) ? rawIds.filter((x): x is string => typeof x === "string") : [];
+  const rawAnswers = o["answers"];
+  const answers = Array.isArray(rawAnswers)
+    ? rawAnswers.map(parseAnswerRecord).filter((x): x is QuizAnswerRecord => x !== null)
+    : [];
+  const legacyIds = Array.isArray(rawIds) ? rawIds.filter((x): x is string => typeof x === "string") : [];
+  const ids = answers.length > 0
+    ? [...new Set(answers.filter((a) => !a.firstTryCorrect).map((a) => a.wordId))]
+    : legacyIds;
   const rc = typeof rawReview === "number" && Number.isFinite(rawReview) ? rawReview : 0;
-  return { wrongWordIds: ids, reviewCorrect: rc };
+  return { wrongWordIds: ids, reviewCorrect: rc, answers };
+}
+
+/** 점수와 다시 볼 단어는 문제별 첫 시도 기록에서만 계산한다. */
+export function summarizeQuizAnswers(answers: QuizAnswerRecord[]) {
+  return {
+    total: answers.length,
+    firstTryCorrect: answers.filter((a) => a.firstTryCorrect).length,
+    wrongWordIds: [...new Set(answers.filter((a) => !a.firstTryCorrect).map((a) => a.wordId))],
+  };
+}
+
+export interface WordFirstTryAccuracy {
+  word: Word;
+  correct: number;
+  attempts: number;
+  percent: number;
+}
+
+/** 학생별 최신 제출의 문제 기록을 모아 정답률이 낮은 단어부터 정렬한다. */
+export function wordFirstTryAccuracy(results: { answers: QuizAnswerRecord[] }[], words: Word[]): WordFirstTryAccuracy[] {
+  const totals = new Map<string, { correct: number; attempts: number }>();
+  for (const answer of results.flatMap((r) => r.answers)) {
+    const stat = totals.get(answer.wordId) ?? { correct: 0, attempts: 0 };
+    stat.attempts += 1;
+    if (answer.firstTryCorrect) stat.correct += 1;
+    totals.set(answer.wordId, stat);
+  }
+  return words
+    .map((word) => {
+      const stat = totals.get(word.id);
+      if (!stat || stat.attempts === 0) return null;
+      return { word, ...stat, percent: Math.round((stat.correct / stat.attempts) * 100) };
+    })
+    .filter((x): x is WordFirstTryAccuracy => x !== null)
+    .sort((a, b) => a.percent - b.percent || b.attempts - a.attempts || a.word.word.localeCompare(b.word.word));
 }
 
 /** 숙제·학생마다 가장 최근 제출만 남긴다. */
@@ -410,7 +474,7 @@ export const homeworkResultQuery = (homeworkId: string) =>
           } satisfies HomeworkSummary,
           results: members.map((m) => {
             const s = latest.get(`${homeworkId}:${m.student_id}`);
-            const a = s ? parseQuizAnswers(s.answers) : { wrongWordIds: [], reviewCorrect: 0 };
+            const a = s ? parseQuizAnswers(s.answers) : { wrongWordIds: [], reviewCorrect: 0, answers: [] };
             return {
               studentId: m.student_id,
               studentName: names.get(m.student_id) ?? "학생",
@@ -419,6 +483,7 @@ export const homeworkResultQuery = (homeworkId: string) =>
               total: s?.total ?? 0,
               submittedAt: s ? s.created_at : null,
               wrongWordIds: a.wrongWordIds,
+              answers: a.answers,
               cardsStudied: cardsByStudent.get(m.student_id) ?? 0,
             } satisfies StudentResult;
           }),
@@ -576,35 +641,46 @@ export interface QuizResult {
   firstTryCorrect: number;
   reviewCorrect: number;
   wrongWordIds: string[];
+  answers: QuizAnswerRecord[];
   finishedAt: string;
 }
 
 export interface QuizSubmission {
   homeworkId: string;
-  total: number;
-  firstTryCorrect: number;
   reviewCorrect: number;
-  wrongWordIds: string[];
+  answers: QuizAnswerRecord[];
 }
 
 /** 퀴즈 결과를 제출로 남기고, 연속 학습일을 위한 기록도 함께 남긴다. */
 export async function submitQuizResult(input: QuizSubmission) {
   const uid = await myId();
+  const summary = summarizeQuizAnswers(input.answers);
   const { error } = await supabase.from("homework_submissions").insert({
     homework_id: input.homeworkId,
     student_id: uid,
-    score: input.firstTryCorrect,
-    total: input.total,
-    answers: { wrongWordIds: input.wrongWordIds, reviewCorrect: input.reviewCorrect },
+    score: summary.firstTryCorrect,
+    total: summary.total,
+    answers: {
+      answers: input.answers.map((a) => ({
+        wordId: a.wordId,
+        word: a.word,
+        answer: a.answer,
+        firstTryCorrect: a.firstTryCorrect,
+        baseFormAttempt: a.baseFormAttempt,
+        hintUsed: a.hintUsed,
+      })),
+      wrongWordIds: summary.wrongWordIds,
+      reviewCorrect: input.reviewCorrect,
+    },
   });
   if (error) fail("결과를 저장하지 못했어요. 다시 시도해 주세요.");
   await writeLearningRecord({
     homeworkId: input.homeworkId,
     kind: "quiz",
-    total: input.total,
-    score: input.firstTryCorrect,
+    total: summary.total,
+    score: summary.firstTryCorrect,
     reviewCorrect: input.reviewCorrect,
-    wrongWordIds: input.wrongWordIds,
+    wrongWordIds: summary.wrongWordIds,
   });
 }
 
@@ -654,7 +730,7 @@ export const studentResultQuery = (homeworkId: string) =>
           "내 결과를 불러오지 못했어요.",
         );
         const s = latestSubmissions(submissions).get(`${homeworkId}:${uid}`);
-        const a = s ? parseQuizAnswers(s.answers) : { wrongWordIds: [], reviewCorrect: 0 };
+        const a = s ? parseQuizAnswers(s.answers) : { wrongWordIds: [], reviewCorrect: 0, answers: [] };
 
         return {
           homework: toHomework(h, cls?.name ?? ""),
@@ -667,6 +743,7 @@ export const studentResultQuery = (homeworkId: string) =>
                 firstTryCorrect: s.score,
                 reviewCorrect: a.reviewCorrect,
                 wrongWordIds: a.wrongWordIds,
+                answers: a.answers,
                 finishedAt: s.created_at,
               }
             : null,

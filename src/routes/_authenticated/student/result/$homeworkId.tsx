@@ -47,6 +47,8 @@ function ResultPage() {
   const pct = result.total ? Math.round((result.firstTryCorrect / result.total) * 100) : 0;
   const perfect = result.firstTryCorrect === result.total;
   const wrongWords = words.filter((w) => result.wrongWordIds.includes(w.id));
+  const baseFormAttempts = result.answers.filter((a) => a.baseFormAttempt).length;
+  const hintsUsed = result.answers.filter((a) => a.hintUsed).length;
 
   return (
     <div className="mx-auto max-w-xl">
@@ -65,14 +67,42 @@ function ResultPage() {
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-muted/60 p-4">
-            <div className="flex items-center justify-center gap-1 text-xs font-semibold text-muted-foreground"><Target className="size-3.5" /> 객관식 첫 시도</div>
+            <div className="flex items-center justify-center gap-1 text-xs font-semibold text-muted-foreground"><Target className="size-3.5" /> 첫 시도 정답</div>
             <div className="mt-1 text-2xl font-extrabold">{result.firstTryCorrect}<span className="text-base text-muted-foreground">/{result.total}</span></div>
           </div>
           <div className="rounded-2xl bg-muted/60 p-4">
-            <div className="flex items-center justify-center gap-1 text-xs font-semibold text-muted-foreground"><Keyboard className="size-3.5" /> 타이핑 복습</div>
-            <div className="mt-1 text-2xl font-extrabold">{result.reviewCorrect}<span className="text-base text-muted-foreground">/{result.wrongWordIds.length}</span></div>
+            <div className="flex items-center justify-center gap-1 text-xs font-semibold text-muted-foreground"><Keyboard className="size-3.5" /> 원형 재시도</div>
+            <div className="mt-1 text-2xl font-extrabold">{baseFormAttempts}<span className="text-base text-muted-foreground">개</span></div>
           </div>
         </div>
+        <p className="mt-4 text-sm text-muted-foreground">힌트 사용 {hintsUsed}개 · 타이핑 복습 정답 {result.reviewCorrect}개</p>
+      </section>
+
+      <section className="mt-6 rounded-[2rem] border bg-card p-6 shadow-[var(--shadow-soft)]">
+        <h2 className="font-bold">문제별 기록</h2>
+        {result.answers.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">이전에 푼 기록에는 문제별 답안이 없어요.</p>
+        ) : (
+          <ol className="mt-3 divide-y">
+            {result.answers.map((answer, answerIndex) => (
+              <li key={`${answer.wordId}-${answerIndex}`} className="py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold"><span className="mr-2 text-sm text-muted-foreground">{answerIndex + 1}.</span><b lang="en" className="font-en text-lg">{answer.word}</b></span>
+                  <span className={answer.firstTryCorrect ? "text-sm font-semibold text-success" : "text-sm font-semibold text-streak"}>
+                    {answer.firstTryCorrect ? "첫 시도 정답" : "첫 시도 오답"}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">입력한 답: <b lang="en" className="font-en text-foreground">{answer.answer}</b></p>
+                {(answer.baseFormAttempt || answer.hintUsed) && (
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                    {answer.baseFormAttempt && <span className="rounded-full bg-highlight/20 px-2.5 py-1">원형을 입력하고 형태를 고쳤어요</span>}
+                    {answer.hintUsed && <span className="rounded-full bg-muted px-2.5 py-1">힌트 사용</span>}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
       <section className="mt-6 rounded-[2rem] border bg-card p-6 shadow-[var(--shadow-soft)]">

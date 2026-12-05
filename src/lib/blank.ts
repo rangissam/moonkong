@@ -67,6 +67,21 @@ export function isAnswerCorrect(input: string, answer: string): boolean {
   return normalizeAnswer(input) !== "" && normalizeAnswer(input) === normalizeAnswer(answer);
 }
 
+export type TypedAnswerGrade = "correct" | "base-form" | "incorrect";
+
+/** 문장 속 형태가 정답이며, 원형만 쓴 경우에는 오답 공개 없이 한 번 더 입력하게 한다. */
+export function gradeTypedAnswer(input: string, answerForm: string, baseWord: string): TypedAnswerGrade {
+  if (isAnswerCorrect(input, answerForm)) return "correct";
+  if (
+    normalizeAnswer(input) !== "" &&
+    normalizeAnswer(input) === normalizeAnswer(baseWord) &&
+    normalizeAnswer(answerForm) !== normalizeAnswer(baseWord)
+  ) {
+    return "base-form";
+  }
+  return "incorrect";
+}
+
 /** "d _ _ _ _ _ _ _" style hint: first letter plus one underscore per remaining letter. */
 export function letterHint(answer: string): string {
   return answer

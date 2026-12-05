@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sourceLabel } from "@/lib/labels";
-import { findWordForm, isAnswerCorrect, makeBlank } from "@/lib/blank";
+import { findWordForm, gradeTypedAnswer, isAnswerCorrect, makeBlank } from "@/lib/blank";
 import { buildQuizItems, pickSentenceForWord, visibleToStudents } from "@/lib/quiz";
 import { computeStreak } from "@/lib/gamification";
 import type { Sentence, Word } from "@/lib/types";
@@ -52,9 +52,17 @@ describe("빈칸 만들기와 채점", () => {
     expect(isAnswerCorrect("  Planned ", "planned")).toBe(true);
     expect(isAnswerCorrect("plan", "planned")).toBe(false);
   });
+  it("문장 형태 went가 필요할 때 원형 go를 쓰면 재시도로 판정한다", () => {
+    expect(gradeTypedAnswer("  GO ", "went", "go")).toBe("base-form");
+    expect(gradeTypedAnswer(" Went ", "went", "go")).toBe("correct");
+    expect(gradeTypedAnswer("goed", "went", "go")).toBe("incorrect");
+  });
+  it("문장 속 형태가 원형과 같으면 원형 입력도 바로 정답이다", () => {
+    expect(gradeTypedAnswer(" go ", "go", "go")).toBe("correct");
+  });
 });
 
-describe("객관식 보기", () => {
+describe("힌트 보기", () => {
   it("정답이 들어간 서로 다른 보기 4개를 만든다", () => {
     const words: Word[] = ["join", "club", "favorite", "subject", "friendly"].map((w, i) => ({
       id: `w${i}`, setId: "s", word: w, meaning: "", partOfSpeech: "",
