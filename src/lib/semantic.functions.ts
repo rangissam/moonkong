@@ -72,7 +72,7 @@ export const searchSemanticSentences = createServerFn({ method: 'POST' })
 
 export const saveSemanticLink = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ wordId:z.string().uuid(), sentenceId:z.string().uuid(), status:z.enum(['approved','rejected']), form:z.string().max(500), score:z.number().finite().min(-1).max(1) }))
+  .inputValidator(z.object({ wordId:z.string().uuid(), sentenceId:z.string().uuid(), status:z.enum(['approved','rejected']), form:z.string().max(100), score:z.number().finite().min(-1).max(1) }))
   .handler(async ({ data, context }) => {
     const client = context.supabase;
     await checkTeacher(client,context.userId);
@@ -81,7 +81,7 @@ export const saveSemanticLink = createServerFn({ method: 'POST' })
     const word = await client.from('words').select('word').eq('id',data.wordId).single();
     if (!owns.data || sentence.error || word.error) throw new Error('연결할 단어나 문장을 찾을 수 없어요.');
     const form = data.status==='approved' ? resolveSemanticForm(sentence.data.text,word.data.word,data.form) : '';
-    const saved = await client.from('word_sentence_links').insert({word_id:data.wordId,sentence_id:data.sentenceId,...semanticLinkValues(data.status,form,data.score)});
+    const saved = await client.from('word_sentence_links').insert({word_id:data.wordId,sentence_id:data.sentenceId,...semanticLinkValues(data.status,form,Math.max(0,data.score))});
     if (saved.error) throw new Error('문장 연결을 저장하지 못했어요. 이미 연결되었는지 확인해 주세요.');
     return { ok:true };
   });

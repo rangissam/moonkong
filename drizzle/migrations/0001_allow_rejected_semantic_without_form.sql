@@ -1,0 +1,2 @@
+ALTER TABLE public.word_sentence_links DROP CONSTRAINT word_sentence_links_form_check;
+ALTER TABLE public.word_sentence_links ADD CONSTRAINT word_sentence_links_form_check CHECK (char_length(form)<=100 AND (char_length(form)>=1 OR (method='semantic' AND status='rejected')));

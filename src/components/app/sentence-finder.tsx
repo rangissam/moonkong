@@ -10,6 +10,7 @@ import { SourceBadge } from './labels';
 import { HighlightedSentence } from './highlighted-sentence';
 import { LoadingState, ErrorState, EmptyState } from './states';
 import { findWordForm } from '@/lib/blank';
+import { selectSemanticCandidates } from '@/lib/semantic';
 import { mockFetch } from '@/lib/preview-state';
 import { searchSemanticSentences, saveSemanticLink } from '@/lib/semantic.functions';
 import type { SetDetail } from '@/lib/catalog';
@@ -41,7 +42,7 @@ function FinderContent({ word }: { word: SetDetail['words'][number] }) {
       toast.success(input.status==='approved'?'문장을 연결했어요.':'후보에서 제외했어요.');
     },onError:(e)=>toast.error(e.message),
   });
-  const candidates=(query.data??[]).filter(r=>!removed.includes(r.id)&&!word.sentences.some(s=>s.sentenceId===r.id));
+  const candidates=selectSemanticCandidates(query.data??[],[...removed,...word.sentences.flatMap(s=>s.sentenceId?[s.sentenceId]:[])]);
   const exact=word.sentences.filter(s=>s.method==='exact'&&s.status!=='rejected');
   return <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-2xl">
     <DialogHeader><DialogTitle>문장 찾기 · <span lang="en">{word.word}</span></DialogTitle><DialogDescription>{word.meaning}</DialogDescription></DialogHeader>
@@ -64,7 +65,7 @@ function CandidateItem({candidate:c,word,busy,onSave}:{candidate:Candidate;word:
     <div className="flex flex-wrap items-center justify-between gap-2"><SourceBadge source="textbook" unit={c.unit} /><span className="text-xs font-semibold text-muted-foreground">유사도 {Math.round(c.score*100)}점</span></div>
     <HighlightedSentence text={c.text} form={form} className="mt-3" />
     {c.translation&&<p className="mt-2 text-sm text-muted-foreground">{c.translation}</p>}
-    {detected ? <p className="mt-3 text-xs text-muted-foreground">문장 속 형태: <b lang="en">{detected}</b></p> : <div className="mt-3"><label htmlFor={`form-${c.id}`} className="text-xs font-semibold">문장 속 단어 형태</label><Input id={`form-${c.id}`} value={entered} onChange={e=>setEntered(e.target.value)} placeholder="예: went" lang="en" className="mt-1" /></div>}
+    {detected ? <p className="mt-3 text-xs text-muted-foreground">문장 속 형태: <b lang="en">{detected}</b></p> : <div className="mt-3"><label htmlFor={`form-${c.id}`} className="text-xs font-semibold">문장 속 단어 형태</label><Input id={`form-${c.id}`} value={entered} onChange={e=>setEntered(e.target.value)} maxLength={100} placeholder="예: went" lang="en" className="mt-1" /></div>}
     <div className="mt-3 flex justify-end gap-2"><Button variant="ghost" size="sm" disabled={busy} onClick={()=>onSave('rejected','')}><X /> 제외</Button><Button size="sm" disabled={busy||!form.trim()} onClick={()=>onSave('approved',form)}><LinkIcon /> 연결</Button></div>
   </li>;
 }

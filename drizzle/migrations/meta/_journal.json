@@ -8,6 +8,13 @@
       "when": 1796457399707,
       "tag": "0000_sentence_semantic_search",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796457851079,
+      "tag": "0001_allow_rejected_semantic_without_form",
+      "breakpoints": true
     }
   ]
 }
