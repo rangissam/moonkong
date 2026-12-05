@@ -1,3 +1,4 @@
+import { registerTextbookSentences } from "./semantic.functions";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { mockFetch } from "./preview-state";
@@ -126,15 +127,8 @@ export async function addWords(set: WordSet, items: ParsedWord[]) {
 }
 
 export async function addTextbookSentences(grade: Grade, items: ParsedSentence[]) {
-  const uid = await myId();
-  const { data, error } = await supabase.from("bank_sentences").insert(items.map((i) => ({ grade, unit: i.unit, text: i.text, translation: i.translation, source: "textbook" }))).select("id,text");
-  if (error) fail("문장을 저장하지 못했어요. 교사 계정인지 확인해 주세요.");
-  const sets = await supabase.from("word_sets").select("id").eq("teacher_id", uid).eq("grade", grade);
-  if (sets.error) fail("단어 세트를 불러오지 못했어요.");
-  const ids = sets.data.map((s) => s.id);
-  const words = ids.length ? await supabase.from("words").select("id,word").in("set_id", ids) : { data: [], error: null };
-  if (words.error) fail("단어를 불러오지 못했어요.");
-  return { added: data.length, linked: await insertExactLinks(words.data, data) };
+  if (!items.length) return { added: 0, linked: 0 };
+  return registerTextbookSentences({ data: { grade, items } });
 }
 
 export async function setLinkStatus(ids: string[], status: SentenceStatus) {

@@ -17,6 +17,8 @@ export type Database = {
       bank_sentences: {
         Row: {
           created_at: string
+          embedding: string | null
+          embedding_state: string
           grade: number
           id: string
           source: string
@@ -28,6 +30,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          embedding?: string | null
+          embedding_state?: string
           grade: number
           id?: string
           source?: string
@@ -38,6 +42,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          embedding?: string | null
+          embedding_state?: string
           grade?: number
           id?: string
           source?: string
@@ -482,6 +488,13 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
+      claim_sentence_embeddings: {
+        Args: { batch_size?: number }
+        Returns: {
+          id: string
+          text: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -502,6 +515,17 @@ export type Database = {
         Returns: boolean
       }
       join_class: { Args: { _code: string }; Returns: string }
+      match_candidate_sentences: {
+        Args: { query_embedding: string; target_word_id: string }
+        Returns: {
+          grade: number
+          id: string
+          score: number
+          text: string
+          translation: string
+          unit: number
+        }[]
+      }
       owns_word: {
         Args: { _user_id: string; _word_id: string }
         Returns: boolean

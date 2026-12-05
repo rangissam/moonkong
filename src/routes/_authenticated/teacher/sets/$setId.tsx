@@ -17,6 +17,7 @@ import { partOfSpeechLabel } from "@/lib/labels";
 import { describeErrors, parseWordLines } from "@/lib/paste-parse";
 import type { Sentence, WordSet } from "@/lib/types";
 import { addWords, deleteLink, deleteWord, teacherSetDetailQuery, type SetDetail } from "@/lib/catalog";
+import { SentenceFinder } from "@/components/app/sentence-finder";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/teacher/sets/$setId")({
@@ -151,6 +152,7 @@ function WordCard({ word }: { word: SetDetail["words"][number] }) {
       </ul>
 
       <div className="mt-4 flex flex-wrap gap-2">
+        <SentenceFinder word={word} />
         <Button asChild variant="outline" size="sm">
           <Link to="/teacher/sentences"><BookOpen /> 문장 은행에서 교과서 문장 등록</Link>
         </Button>
