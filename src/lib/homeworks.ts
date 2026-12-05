@@ -72,8 +72,10 @@ export interface QuizAnswers {
 export function parseQuizAnswers(raw: unknown): QuizAnswers {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { wrongWordIds: [], reviewCorrect: 0 };
   const o = raw as Record<string, unknown>;
-  const ids = Array.isArray(o.wrongWordIds) ? o.wrongWordIds.filter((x): x is string => typeof x === "string") : [];
-  const rc = typeof o.reviewCorrect === "number" && Number.isFinite(o.reviewCorrect) ? o.reviewCorrect : 0;
+  const rawIds = o["wrongWordIds"];
+  const rawReview = o["reviewCorrect"];
+  const ids = Array.isArray(rawIds) ? rawIds.filter((x): x is string => typeof x === "string") : [];
+  const rc = typeof rawReview === "number" && Number.isFinite(rawReview) ? rawReview : 0;
   return { wrongWordIds: ids, reviewCorrect: rc };
 }
 

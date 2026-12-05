@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- Screens currently read sample data through `queryOptions` in `src/lib/mock-store.ts` (keys start with `"mock"`); replacing a mock query with a Cloud query must keep the same return shape so pages stay unchanged. Why: this stage is screens-only with sample data.
+- Screens read real data through `queryOptions` in `src/lib/catalog.ts` (keys `"catalog"`) and `src/lib/homeworks.ts` (keys `"homework"`); every fetch still goes through `mockFetch` so the preview switcher can force loading/empty/error. Why: the screens-only sample-data stage is over, but all three states must stay checkable.
 - Every list/detail page handles loading, empty, and error explicitly with `components/app/states.tsx`; mock fetches go through `mockFetch` so the preview switcher can force each state. Why: user requires all three states on every screen.
 - Roles live in protected `public.user_roles`, populated by the signup trigger and changed only by database administrators; role layouts fetch fresh `meQueryOptions` before navigation. Why: editable metadata and stale route caches must not grant access.
 - Students may only ever receive `status = 'approved'` sentences: enforced by RLS plus a DB trigger that forces AI inserts to `pending`, and by `visibleToStudents` on the client. Why: AI sentences stay hidden until a teacher approves them.
@@ -42,3 +42,4 @@ use the editor.
 
 - Teacher sets, words and the sentence bank use `src/lib/catalog.ts` (Cloud, query keys start with `"catalog"`); sentences live in `bank_sentences` and attach to words via `word_sentence_links` (method/form/score/status). Exact-match links auto-approve, AI links are forced pending by trigger. Why: one sentence can serve many words and students see only approved links.
 - Bulk paste parsing and exact-match linking are pure functions in `src/lib/paste-parse.ts`, tested in `src/test/paste-parse.test.ts`. Why: bad lines are reported by number while valid lines still save.
+- Classes, homeworks and quiz submissions use `src/lib/homeworks.ts` (Cloud, keys `"homework"`); a quiz result is one `homework_submissions` row per attempt, and the teacher's roster comes from `class_members`. Why: results must be counted per class member, and students only reach a homework through a class they joined with a code.
