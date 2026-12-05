@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { BarChart3, Layers, LogOut, Library } from "lucide-react";
+import { BarChart3, Layers, LogOut, Library, School } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "./brand";
 import { PreviewSwitcher } from "./preview-switcher";
@@ -10,6 +10,7 @@ import type { Me } from "@/lib/me";
 const teacherNav = [
   { to: "/teacher/sets", label: "단어 세트", icon: Layers },
   { to: "/teacher/sentences", label: "문장 은행", icon: Library },
+  { to: "/teacher/classes", label: "우리 반", icon: School },
   { to: "/teacher/results", label: "숙제 결과", icon: BarChart3 },
 ] as const;
 

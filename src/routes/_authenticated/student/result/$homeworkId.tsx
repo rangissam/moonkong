@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LevelTag } from "@/components/app/labels";
 import { ProgressRing } from "@/components/app/progress-ring";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
-import { studentResultQuery } from "@/lib/mock-store";
+import { studentResultQuery } from "@/lib/homeworks";
 
 export const Route = createFileRoute("/_authenticated/student/result/$homeworkId")({
   head: () => ({

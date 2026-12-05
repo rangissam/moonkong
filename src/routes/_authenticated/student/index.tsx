@@ -1,15 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { Award, BookMarked, CalendarDays, CheckCircle2, Flame, Layers, Lock, PencilLine } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState, type FormEvent } from "react";
+import { Award, BookMarked, CalendarDays, CheckCircle2, Flame, Layers, Lock, PencilLine, School } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { EMPTY_FILTER, FilterBar, matchesFilter } from "@/components/app/filter-bar";
 import { LevelTag } from "@/components/app/labels";
 import { ProgressRing } from "@/components/app/progress-ring";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
 import { computeBadges, computeStreak, daysThisWeek } from "@/lib/gamification";
 import { formatDate } from "@/lib/labels";
-import { studentHomeQuery } from "@/lib/mock-store";
+import { homeworkKeys, joinClass, studentClassesQuery, studentHomeQuery } from "@/lib/homeworks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/student/")({
@@ -32,6 +34,69 @@ const badgeTone = {
   gold: "bg-warning-soft text-gold",
   ai: "bg-ai-soft text-ai",
 };
+
+function JoinClassCard() {
+  const queryClient = useQueryClient();
+  const classes = useQuery(studentClassesQuery());
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!code.trim()) return void toast.error("참여 코드를 입력해 주세요.");
+    setBusy(true);
+    try {
+      await joinClass(code);
+      toast.success("반에 참여했어요. 선생님이 낸 숙제가 보여요.");
+      setCode("");
+      void queryClient.invalidateQueries({ queryKey: homeworkKeys.all });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "반에 참여하지 못했어요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const mine = classes.data ?? [];
+
+  return (
+    <section className="rounded-3xl border bg-card p-5 shadow-[var(--shadow-soft)]">
+      <div className="flex items-center gap-2 text-sm font-bold">
+        <School className="size-4 text-primary" /> 내 반
+      </div>
+      {classes.isPending ? (
+        <div className="mt-3 h-8 w-40 rounded-full bg-muted" />
+      ) : classes.isError ? (
+        <p className="mt-3 text-sm text-muted-foreground">내 반을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+      ) : mine.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">아직 참여한 반이 없어요. 선생님에게 받은 참여 코드를 입력해 보세요.</p>
+      ) : (
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {mine.map((c) => (
+            <li key={c.id} className="rounded-full bg-muted px-3 py-1 text-sm font-semibold">
+              {c.name}
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={(e) => void submit(e)} className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <Input
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="참여 코드 입력"
+          aria-label="참여 코드"
+          autoCapitalize="characters"
+          autoCorrect="off"
+          autoComplete="off"
+          className="h-11 rounded-2xl"
+        />
+        <Button type="submit" className="shrink-0 sm:w-auto" disabled={busy}>
+          {busy ? "참여 중…" : "반 참여"}
+        </Button>
+      </form>
+    </section>
+  );
+}
 
 function StudentHome() {
   const query = useQuery(studentHomeQuery());
@@ -99,6 +164,8 @@ function StudentHome() {
         </div>
       </section>
 
+      <JoinClassCard />
+
       {/* Homework list */}
       <section>
         <h1 className="mb-4 text-2xl font-extrabold">내 숙제</h1>
@@ -136,7 +203,7 @@ function StudentHome() {
                         {h.lastScore.score}/{h.lastScore.total} 정답
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground"><CalendarDays className="size-3.5" />{formatDate(h.dueDate)}까지</span>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground"><CalendarDays className="size-3.5" />{h.dueDate ? `${formatDate(h.dueDate)}까지` : "기한 없음"}</span>
                     )}
                   </div>
                   <h2 className="mt-3 text-lg font-bold">{h.title}</h2>

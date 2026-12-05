@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { SourceBadge } from "@/components/app/labels";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
 import { isAnswerCorrect, letterHint } from "@/lib/blank";
-import { saveQuizResult, studentHomeworkQuery } from "@/lib/mock-store";
+import { homeworkKeys, studentHomeworkQuery, submitQuizResult } from "@/lib/homeworks";
 import { buildQuizItems, type QuizItem } from "@/lib/quiz";
 import { cn } from "@/lib/utils";
 
@@ -95,16 +95,14 @@ function QuizPage() {
     if (saving) return;
     setSaving(true);
     try {
-    await saveQuizResult({
+    await submitQuizResult({
       homeworkId,
       total: items.length,
       firstTryCorrect: items.length - finalWrong.length,
       reviewCorrect: finalReviewCorrect,
       wrongWordIds: items.filter((i) => finalWrong.includes(i.id)).map((i) => i.wordId),
-      finishedAt: new Date().toISOString(),
     });
-    void queryClient.invalidateQueries({ queryKey: ["mock", "student", "home"] });
-    void queryClient.invalidateQueries({ queryKey: ["mock", "student", "result", homeworkId] });
+    void queryClient.invalidateQueries({ queryKey: homeworkKeys.all });
     void navigate({ to: "/student/result/$homeworkId", params: { homeworkId }, replace: true });
     } catch { toast.error("결과를 저장하지 못했어요. 다시 시도해 주세요."); }
     finally { setSaving(false); }

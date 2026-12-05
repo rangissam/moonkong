@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { ProgressRing } from "@/components/app/progress-ring";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
 import { formatDate } from "@/lib/labels";
-import { homeworkResultQuery } from "@/lib/mock-store";
+import { homeworkResultQuery } from "@/lib/homeworks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/teacher/results/$homeworkId")({
@@ -63,7 +63,7 @@ function ResultDetail() {
       <PageHeader
         eyebrow={<div className="flex items-center gap-3">{back}<LevelTag grade={homework.set.grade} unit={homework.set.unit} /></div>}
         title={homework.title}
-        description={`${homework.className} · ${homework.set.title} · ${formatDate(homework.dueDate)}까지`}
+        description={`${homework.className} · ${homework.set.title} · ${homework.dueDate ? `${formatDate(homework.dueDate)}까지` : "기한 없음"}`}
       />
 
       <div className="grid gap-5 md:grid-cols-3">

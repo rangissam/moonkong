@@ -8,7 +8,7 @@ import { HighlightedSentence } from "@/components/app/highlighted-sentence";
 import { SourceBadge } from "@/components/app/labels";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
 import { partOfSpeechLabel } from "@/lib/labels";
-import { recordCardsStudied, studentHomeworkQuery } from "@/lib/mock-store";
+import { homeworkKeys, recordCardsStudied, studentHomeworkQuery } from "@/lib/homeworks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/student/study/$homeworkId")({
@@ -63,7 +63,7 @@ function StudyPage() {
     setSaving(true);
     try {
       await recordCardsStudied(homeworkId, words.length);
-      await queryClient.invalidateQueries({ queryKey: ["mock", "student"] });
+      await queryClient.invalidateQueries({ queryKey: homeworkKeys.all });
       toast.success(`카드 ${words.length}장을 다 봤어요!`);
       void navigate({ to: "/student/quiz/$homeworkId", params: { homeworkId } });
     } catch { toast.error("학습 기록을 저장하지 못했어요. 다시 시도해 주세요."); }
