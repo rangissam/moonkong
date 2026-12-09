@@ -54,3 +54,4 @@ use the editor.
 - Quiz answers persist optional `finalCorrect` before wrong-answer review; improvement retry rates exclude legacy records lacking it. Why: distinguish base-form retries from later review without changing existing scoring.
 
 - Shared branding lives in `components/app/brand.tsx`; mascot media uses a CDN asset pointer and its cropped favicon stays in `public`. Why: keep headers and the landing illustration consistent without shipping large media in the repo.
+- Teacher role at signup comes only from `handle_new_user` matching `teacher_code` metadata against private `public.teacher_signup_codes` (no client grants); empty code = student, wrong code rejects signup. Why: users must not self-assign roles.

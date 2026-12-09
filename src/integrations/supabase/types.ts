@@ -451,6 +451,22 @@ export type Database = {
           },
         ]
       }
+      teacher_signup_codes: {
+        Row: {
+          code: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          id?: number
+        }
+        Update: {
+          code?: string
+          id?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

@@ -50,6 +50,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [teacherCode, setTeacherCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [formError, setFormError] = useState("");
@@ -80,9 +81,9 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { emailRedirectTo: window.location.origin, data: { display_name: name.trim() } },
+          options: { emailRedirectTo: window.location.origin, data: { display_name: name.trim(), ...(teacherCode.trim() ? { teacher_code: teacherCode.trim() } : {}) } },
         });
-        if (error) throw error;
+        if (error) throw new Error(teacherCode.trim() && /database error/i.test(error.message) ? "teacher_code" : error.message);
         if (!data.session) setSentTo(cleanEmail);
         else { await me.refetch(); void navigate({ to: "/start", replace: true }); }
       } else {
@@ -95,7 +96,7 @@ function AuthPage() {
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
-      setFormError(msg === "name" ? "이름을 입력해 주세요." : authErrorMessage(msg));
+      setFormError(msg === "name" ? "이름을 입력해 주세요." : msg === "teacher_code" ? "선생님 코드가 맞지 않아요. 학생이라면 코드 칸을 비워 주세요." : authErrorMessage(msg));
     } finally {
       setBusy(false);
     }
@@ -151,6 +152,12 @@ function AuthPage() {
                 <div className="space-y-2">
                   <Label htmlFor="name">이름</Label>
                   <Input maxLength={100} disabled={busy} id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="홍길동" className="h-11 rounded-xl" autoComplete="name" />
+                </div>
+              )}
+              {mode === "signup" && (
+                <div className="space-y-2">
+                  <Label htmlFor="teacher-code">선생님 코드 (선생님만)</Label>
+                  <Input maxLength={64} disabled={busy} id="teacher-code" value={teacherCode} onChange={(e) => setTeacherCode(e.target.value)} placeholder="학생은 비워 두세요" className="h-11 rounded-xl" autoComplete="off" />
                 </div>
               )}
               <div className="space-y-2">
