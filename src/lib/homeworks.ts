@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { mockFetch } from "./preview-state";
-import { writeLearningRecord, type LearningRecord } from "./learning-records";
+import { type LearningRecord } from "./learning-records";
 import { visibleToStudents } from "./quiz";
 import type { Grade, Homework, LinkMethod, QuizAnswerRecord, Sentence, SentenceStatus, StudentResult, Word, WordSet } from "./types";
 
@@ -644,50 +644,6 @@ export interface QuizResult {
   wrongWordIds: string[];
   answers: QuizAnswerRecord[];
   finishedAt: string;
-}
-
-export interface QuizSubmission {
-  homeworkId: string;
-  reviewCorrect: number;
-  answers: QuizAnswerRecord[];
-}
-
-/** 퀴즈 결과를 제출로 남기고, 연속 학습일을 위한 기록도 함께 남긴다. */
-export async function submitQuizResult(input: QuizSubmission) {
-  const uid = await myId();
-  const summary = summarizeQuizAnswers(input.answers);
-  const { error } = await supabase.from("homework_submissions").insert({
-    homework_id: input.homeworkId,
-    student_id: uid,
-    score: summary.firstTryCorrect,
-    total: summary.total,
-    answers: {
-      answers: input.answers.map((a) => ({
-        wordId: a.wordId,
-        word: a.word,
-        answer: a.answer,
-        firstTryCorrect: a.firstTryCorrect,
-        baseFormAttempt: a.baseFormAttempt,
-        hintUsed: a.hintUsed,
-        ...(typeof a.finalCorrect === "boolean" ? { finalCorrect: a.finalCorrect } : {}),
-      })),
-      wrongWordIds: summary.wrongWordIds,
-      reviewCorrect: input.reviewCorrect,
-    },
-  });
-  if (error) fail("결과를 저장하지 못했어요. 다시 시도해 주세요.");
-  await writeLearningRecord({
-    homeworkId: input.homeworkId,
-    kind: "quiz",
-    total: summary.total,
-    score: summary.firstTryCorrect,
-    reviewCorrect: input.reviewCorrect,
-    wrongWordIds: summary.wrongWordIds,
-  });
-}
-
-export async function recordCardsStudied(homeworkId: string, count: number) {
-  await writeLearningRecord({ homeworkId, kind: "cards", cards: count });
 }
 
 export interface StudentResultDetail {

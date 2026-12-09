@@ -1,0 +1,2 @@
+CREATE OR REPLACE FUNCTION public.normalize_quiz_answer(value text) RETURNS text LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT lower(regexp_replace(regexp_replace(replace(value,'’',''''), '^\s+|\s+$', '', 'g'), '\s+', ' ', 'g')) $$;
+REVOKE ALL ON FUNCTION public.normalize_quiz_answer(text) FROM PUBLIC,anon,authenticated;

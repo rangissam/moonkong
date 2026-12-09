@@ -54,6 +54,36 @@ export type Database = {
         }
         Relationships: []
       }
+      card_study_progress: {
+        Row: {
+          homework_id: string
+          record_id: string | null
+          student_id: string
+          word_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          homework_id: string
+          record_id?: string | null
+          student_id: string
+          word_ids?: string[]
+        }
+        Update: {
+          homework_id?: string
+          record_id?: string | null
+          student_id?: string
+          word_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_study_progress_homework_id_fkey"
+            columns: ["homework_id"]
+            isOneToOne: false
+            referencedRelation: "homeworks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_members: {
         Row: {
           class_id: string
@@ -118,6 +148,7 @@ export type Database = {
           score: number
           student_id: string
           total: number
+          verified_attempt_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -128,6 +159,7 @@ export type Database = {
           score: number
           student_id?: string
           total: number
+          verified_attempt_id?: string | null
         }
         Update: {
           answers?: NonNullable<Json>
@@ -137,6 +169,7 @@ export type Database = {
           score?: number
           student_id?: string
           total?: number
+          verified_attempt_id?: string | null
         }
         Relationships: [
           {
@@ -144,6 +177,13 @@ export type Database = {
             columns: ["homework_id"]
             isOneToOne: false
             referencedRelation: "homeworks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "homework_submissions_verified_attempt_id_fkey"
+            columns: ["verified_attempt_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_attempts"
             referencedColumns: ["id"]
           },
         ]
@@ -205,6 +245,7 @@ export type Database = {
           score: number
           student_id: string
           total: number
+          verified_attempt_id: string | null
           wrong_word_ids: string[]
         }
         ComputedFields: never
@@ -218,6 +259,7 @@ export type Database = {
           score?: number
           student_id?: string
           total?: number
+          verified_attempt_id?: string | null
           wrong_word_ids?: string[]
         }
         Update: {
@@ -230,9 +272,18 @@ export type Database = {
           score?: number
           student_id?: string
           total?: number
+          verified_attempt_id?: string | null
           wrong_word_ids?: string[]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "learning_records_verified_attempt_id_fkey"
+            columns: ["verified_attempt_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_attempts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -252,6 +303,45 @@ export type Database = {
           id?: string
         }
         Relationships: []
+      }
+      quiz_attempts: {
+        Row: {
+          created_at: string
+          homework_id: string
+          id: string
+          questions: NonNullable<Json>
+          responses: NonNullable<Json>
+          student_id: string
+          submission_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          homework_id: string
+          id?: string
+          questions: NonNullable<Json>
+          responses?: NonNullable<Json>
+          student_id: string
+          submission_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          homework_id?: string
+          id?: string
+          questions?: NonNullable<Json>
+          responses?: NonNullable<Json>
+          student_id?: string
+          submission_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_homework_id_fkey"
+            columns: ["homework_id"]
+            isOneToOne: false
+            referencedRelation: "homeworks"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sentences: {
         Row: {
@@ -507,6 +597,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assert_student_homework: {
+        Args: { target_homework_id: string }
+        Returns: undefined
+      }
       can_read_word: {
         Args: { _user_id: string; _word_id: string }
         Returns: boolean
@@ -521,6 +615,14 @@ export type Database = {
           id: string
           text: string
         }[]
+      }
+      finish_card_study: {
+        Args: { target_homework_id: string }
+        Returns: undefined
+      }
+      finish_quiz_attempt: {
+        Args: { target_attempt_id: string }
+        Returns: string
       }
       get_improvement_metrics: {
         Args: { target_set_id: string }
@@ -557,9 +659,24 @@ export type Database = {
           unit: number
         }[]
       }
+      normalize_quiz_answer: { Args: { value: string }; Returns: string }
       owns_word: {
         Args: { _user_id: string; _word_id: string }
         Returns: boolean
+      }
+      quiz_attempt_action: {
+        Args: {
+          action: string
+          request_id: string
+          target_attempt_id: string
+          target_question_id: string
+          typed_answer: string
+        }
+        Returns: Json
+      }
+      record_card_seen: {
+        Args: { target_homework_id: string; target_word_id: string }
+        Returns: undefined
       }
       record_sentence_search: {
         Args: { target_set_id: string }
@@ -572,6 +689,10 @@ export type Database = {
       sentence_has_visible_link: {
         Args: { _sentence_id: string; _user_id: string }
         Returns: boolean
+      }
+      start_quiz_attempt: {
+        Args: { target_homework_id: string }
+        Returns: Json
       }
       update_ai_sentence_draft: {
         Args: {

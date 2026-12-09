@@ -29,6 +29,27 @@
       "when": 1796786929562,
       "tag": "0003_teacher_improvement_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796787535246,
+      "tag": "0004_server_verified_learning",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796787644748,
+      "tag": "0005_normalize_server_quiz_whitespace",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796787801894,
+      "tag": "0006_lock_attempt_table_writes",
+      "breakpoints": true
     }
   ]
 }

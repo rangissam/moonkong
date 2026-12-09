@@ -8,7 +8,8 @@ import { HighlightedSentence } from "@/components/app/highlighted-sentence";
 import { SourceBadge } from "@/components/app/labels";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
 import { partOfSpeechLabel } from "@/lib/labels";
-import { homeworkKeys, recordCardsStudied, studentHomeworkQuery } from "@/lib/homeworks";
+import { homeworkKeys, studentHomeworkQuery } from "@/lib/homeworks";
+import { recordCardSeen, finishCardStudy } from "@/lib/secure-learning";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/student/study/$homeworkId")({
@@ -53,16 +54,23 @@ function StudyPage() {
   const wordSentences = sentences.filter((s) => s.wordId === word.id);
   const isLast = index === words.length - 1;
 
-  const go = (next: number) => {
-    setFlipped(false);
-    setIndex(Math.max(0, Math.min(words.length - 1, next)));
+  const go = async (next: number) => {
+    if (saving || !word) return;
+    setSaving(true);
+    try {
+      await recordCardSeen(homeworkId, word.id);
+      setFlipped(false);
+      setIndex(Math.max(0, Math.min(words.length - 1, next)));
+    } catch (error) { toast.error(error instanceof Error ? error.message : "카드 기록을 저장하지 못했어요."); }
+    finally { setSaving(false); }
   };
 
   async function finish() {
-    if (saving) return;
+    if (saving || !word) return;
     setSaving(true);
     try {
-      await recordCardsStudied(homeworkId, words.length);
+      await recordCardSeen(homeworkId, word.id);
+      await finishCardStudy(homeworkId);
       await queryClient.invalidateQueries({ queryKey: homeworkKeys.all });
       toast.success(`카드 ${words.length}장을 다 봤어요!`);
       void navigate({ to: "/student/quiz/$homeworkId", params: { homeworkId } });
@@ -117,7 +125,7 @@ function StudyPage() {
       </button>
 
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <Button variant="outline" size="lg" onClick={() => go(index - 1)} disabled={index === 0}>
+        <Button variant="outline" size="lg" onClick={() => go(index - 1)} disabled={index === 0 || saving}>
           <ChevronLeft /> 이전
         </Button>
         {isLast ? (
@@ -125,7 +133,7 @@ function StudyPage() {
             <PencilLine /> {saving ? "저장 중이에요" : "퀴즈 풀기"}
           </Button>
         ) : (
-          <Button size="lg" onClick={() => go(index + 1)}>
+          <Button size="lg" onClick={() => void go(index + 1)} disabled={saving}>
             다음 <ChevronRight />
           </Button>
         )}

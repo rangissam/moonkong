@@ -1,24 +1,7 @@
-import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
 export type LearningRecord = Database["public"]["Tables"]["learning_records"]["Row"];
-export const learningRecordSchema = z.object({
-  homeworkId: z.string().trim().min(1).max(100),
-  kind: z.enum(["cards", "quiz"]),
-  cards: z.number().int().min(0).max(10000).default(0),
-  total: z.number().int().min(0).max(10000).default(0),
-  score: z.number().int().min(0).max(10000).default(0),
-  reviewCorrect: z.number().int().min(0).max(10000).default(0),
-  wrongWordIds: z.array(z.string().min(1).max(100)).max(10000).default([]),
-}).refine((r) => r.score <= r.total && r.reviewCorrect <= r.total - r.score);
-
-export async function writeLearningRecord(input: z.input<typeof learningRecordSchema>) {
-  const r = learningRecordSchema.parse(input);
-  const { error } = await supabase.from("learning_records").insert({ homework_key: r.homeworkId, kind: r.kind, cards: r.cards, total: r.total, score: r.score, review_correct: r.reviewCorrect, wrong_word_ids: r.wrongWordIds });
-  if (error) throw new Error("학습 기록을 저장하지 못했어요. 다시 시도해 주세요.");
-}
-
 export async function ownLearningRecords(): Promise<LearningRecord[]> {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) throw new Error("로그인이 필요해요.");

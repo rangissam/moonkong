@@ -1,16 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ChevronRight, Keyboard, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SourceBadge } from "@/components/app/labels";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
-import { gradeTypedAnswer, isAnswerCorrect, letterHint } from "@/lib/blank";
-import { homeworkKeys, studentHomeworkQuery, submitQuizResult } from "@/lib/homeworks";
-import { buildQuizItems, type QuizItem } from "@/lib/quiz";
-import type { QuizAnswerRecord } from "@/lib/types";
+import { letterHint } from "@/lib/blank";
+import { homeworkKeys } from "@/lib/homeworks";
+import { type QuizItem } from "@/lib/quiz";
+import { secureQuizQuery, sendQuizAction, finishQuizAttempt } from "@/lib/secure-learning";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/student/quiz/$homeworkId")({
@@ -63,24 +63,26 @@ function QuizPage() {
   const { homeworkId } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const query = useQuery({ ...studentHomeworkQuery(homeworkId), staleTime: Infinity, refetchOnWindowFocus: false });
-  const items = useMemo(() => (query.data ? buildQuizItems(query.data.words, query.data.sentences) : []), [query.data]);
+  const query = useQuery({ ...secureQuizQuery(homeworkId), staleTime: Infinity, refetchOnWindowFocus: false });
+  const items = query.data?.items ?? [];
 
   const [saving, setSaving] = useState(false);
   const [phase, setPhase] = useState<Phase>("first");
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<QuizAnswerRecord[]>([]);
+
   const [wrongIds, setWrongIds] = useState<string[]>([]);
   const [typed, setTyped] = useState("");
   const [feedback, setFeedback] = useState<FirstFeedback>(null);
-  const [baseFormAttempt, setBaseFormAttempt] = useState(false);
+
   const [showHints, setShowHints] = useState(false);
-  const [hintUsed, setHintUsed] = useState(false);
+
   // 오답 타이핑 복습
   const [rIndex, setRIndex] = useState(0);
   const [checked, setChecked] = useState<null | boolean>(null);
-  const [reviewCorrect, setReviewCorrect] = useState(0);
+
   const inputRef = useRef<HTMLInputElement>(null);
+  const actionMutation = useMutation({ mutationFn: sendQuizAction });
+  const busy = saving || actionMutation.isPending;
 
   const back = (
     <Link to="/student" className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground">
@@ -96,11 +98,13 @@ function QuizPage() {
 
   const wrongItems = items.filter((i) => wrongIds.includes(i.id));
 
-  async function finish(finalReviewCorrect: number, finalAnswers: QuizAnswerRecord[]) {
+  async function finish() {
     if (saving) return;
     setSaving(true);
     try {
-      await submitQuizResult({ homeworkId, reviewCorrect: finalReviewCorrect, answers: finalAnswers });
+      if (!query.data) return;
+      await finishQuizAttempt(query.data.attemptId);
+      queryClient.removeQueries({ queryKey: ['homework', 'secure-quiz', homeworkId] });
       void queryClient.invalidateQueries({ queryKey: homeworkKeys.all });
       void navigate({ to: "/student/result/$homeworkId", params: { homeworkId }, replace: true });
     } catch {
@@ -118,9 +122,7 @@ function QuizPage() {
     const resetFirstQuestion = () => {
       setTyped("");
       setFeedback(null);
-      setBaseFormAttempt(false);
       setShowHints(false);
-      setHintUsed(false);
       setTimeout(() => inputRef.current?.focus(), 50);
     };
 
@@ -131,41 +133,29 @@ function QuizPage() {
         return;
       }
       if (wrongIds.length === 0) {
-        void finish(0, answers);
+        void finish();
         return;
       }
       setPhase("review-intro");
     };
 
-    const submitFirst = (e: FormEvent) => {
+    const submitFirst = async (e: FormEvent) => {
       e.preventDefault();
-      if (answered) {
-        next();
-        return;
-      }
-      if (!typed.trim()) return;
-      const grade = gradeTypedAnswer(typed, item.answer, item.word, baseFormAttempt);
-      if (grade === "base-form") {
-        setBaseFormAttempt(true);
-        setFeedback("base-form");
-        setTimeout(() => {
-          inputRef.current?.focus();
-          inputRef.current?.select();
-        }, 50);
-        return;
-      }
-      const correct = grade === "correct";
-      setAnswers((current) => [...current, {
-        wordId: item.wordId,
-        word: item.word,
-        answer: typed.trim(),
-        firstTryCorrect: correct && !baseFormAttempt,
-        finalCorrect: correct,
-        baseFormAttempt,
-        hintUsed,
-      }]);
-      setFeedback(correct ? "correct" : "wrong");
-      if (!correct) setWrongIds((current) => [...current, item.id]);
+      if (busy) return;
+      if (answered) { next(); return; }
+      if (!typed.trim() || !query.data) return;
+      try {
+        const response = await actionMutation.mutateAsync({ attemptId: query.data.attemptId, questionId: item.id, action: 'answer', answer: typed, requestId: crypto.randomUUID() });
+        if (response.grade === 'base-form') {
+          setFeedback('base-form');
+          inputRef.current?.focus(); inputRef.current?.select();
+          return;
+        }
+        if (!response.record) throw new Error('답안 기록을 확인하지 못했어요.');
+        const correct = response.record.finalCorrect;
+        setFeedback(correct ? 'correct' : 'wrong');
+        if (!correct) setWrongIds(current => [...new Set([...current,item.id])]);
+      } catch (error) { toast.error(error instanceof Error ? error.message : '답안을 확인하지 못했어요.'); }
     };
 
     return (
@@ -183,9 +173,14 @@ function QuizPage() {
           {!answered && (
             <button
               type="button"
-              onClick={() => {
-                if (!showHints) setHintUsed(true);
-                setShowHints((visible) => !visible);
+              disabled={busy}
+              onClick={async () => {
+                if (busy || !query.data) return;
+                if (showHints) { setShowHints(false); return; }
+                try {
+                  await actionMutation.mutateAsync({ attemptId: query.data.attemptId, questionId: item.id, action: 'hint', requestId: crypto.randomUUID() });
+                  setShowHints(true);
+                } catch (error) { toast.error(error instanceof Error ? error.message : '힌트를 열지 못했어요.'); }
               }}
               className="inline-flex items-center gap-1 text-sm font-semibold text-primary"
             >
@@ -208,7 +203,7 @@ function QuizPage() {
             lang="en"
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            disabled={answered}
+            disabled={answered || busy}
             placeholder="빈칸에 들어갈 형태 입력"
             aria-label="문장 속 단어 형태 입력"
             autoCapitalize="none"
@@ -232,7 +227,7 @@ function QuizPage() {
               <div className="mt-1 text-sm text-muted-foreground"><b lang="en" className="font-en text-foreground">{item.word}</b> · {item.meaning}</div>
             </div>
           )}
-          <Button type="submit" size="lg" className="w-full" disabled={saving || (!answered && !typed.trim())}>
+          <Button type="submit" size="lg" className="w-full" disabled={busy || (!answered && !typed.trim())}>
             {saving ? "저장 중이에요" : answered ? (index < items.length - 1 ? "다음" : wrongIds.length > 0 ? "다음 단계" : "결과 보기") : feedback === "base-form" ? "다시 확인" : "확인"}
             {answered && <ChevronRight />}
           </Button>
@@ -262,7 +257,8 @@ function QuizPage() {
 
   const item = wrongItems[rIndex];
   if (!item) return null;
-  const submitReview = (e: FormEvent) => {
+  const submitReview = async (e: FormEvent) => {
+    if (busy) return;
     e.preventDefault();
     if (checked !== null) {
       if (rIndex < wrongItems.length - 1) {
@@ -271,14 +267,17 @@ function QuizPage() {
         setChecked(null);
         setTimeout(() => inputRef.current?.focus(), 50);
       } else {
-        finish(reviewCorrect, answers);
+        void finish();
       }
       return;
     }
     if (!typed.trim()) return;
-    const ok = isAnswerCorrect(typed, item.answer);
-    setChecked(ok);
-    if (ok) setReviewCorrect((n) => n + 1);
+    if (!query.data) return;
+    try {
+      const response = await actionMutation.mutateAsync({ attemptId: query.data.attemptId, questionId: item.id, action: 'review', answer: typed, requestId: crypto.randomUUID() });
+      if (typeof response.correct !== 'boolean') throw new Error('복습 답안을 확인하지 못했어요.');
+      setChecked(response.correct);
+    } catch (error) { toast.error(error instanceof Error ? error.message : '복습 답안을 확인하지 못했어요.'); }
   };
 
   return (
@@ -301,7 +300,7 @@ function QuizPage() {
           lang="en"
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          disabled={checked !== null}
+          disabled={checked !== null || busy}
           placeholder="여기에 입력"
           aria-label="복습 정답 입력"
           autoCapitalize="none"
@@ -315,7 +314,7 @@ function QuizPage() {
             {checked ? "정확해요!" : <>정답은 <span lang="en" className="font-en">{item.answer}</span> 이에요</>}
           </div>
         )}
-        <Button type="submit" size="lg" className="w-full" disabled={saving || (checked === null && !typed.trim())}>
+        <Button type="submit" size="lg" className="w-full" disabled={busy || (checked === null && !typed.trim())}>
           {saving ? "저장 중이에요" : checked === null ? "확인" : rIndex < wrongItems.length - 1 ? "다음" : "결과 보기"}
         </Button>
       </form>

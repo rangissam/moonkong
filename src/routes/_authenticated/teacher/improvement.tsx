@@ -85,7 +85,7 @@ function Metrics({ setId }: { setId: string }) {
         <MetricCard label="문장 빈칸 퀴즈 첫 시도 정답률" value={percent(values.firstTryRate)} description={`첫 시도 정답 ${data.firstCorrect}개 ÷ 기록된 문제 ${data.attempts}개`} />
         <MetricCard label="원형 입력 후 재시도 성공률" value={percent(values.retryRate)} description={`원형 입력 후 다시 써서 정답 ${data.retryCorrect}개 ÷ 성공 여부가 기록된 원형 재시도 ${data.retryAttempts}개. 오답 복습은 제외해요.`} />
       </div>
-      <p className="text-sm text-muted-foreground">이 세트의 모든 퀴즈 제출 시도를 합산해요. 제출 {data.submissionCount}회 · 문제 {data.attempts}개. 학생이 저장한 답안 기록 기준이며, 이전 점검에서 발견된 점수 조작 위험은 별도 수정이 필요해요.</p>
+      <p className="text-sm text-muted-foreground">이 세트의 모든 퀴즈 제출 시도를 합산해요. 제출 {data.submissionCount}회 · 문제 {data.attempts}개. 새 제출은 서버가 채점한 기록이에요. 기존 제출은 새 채점 방식으로 다시 검증되지 않았어요.</p>
       {data.untrackedRetries > 0 && <p className="text-sm text-muted-foreground">과거 원형 재시도 {data.untrackedRetries}개는 최종 정답 여부가 기록되지 않아 재시도 성공률 계산에서 제외했어요.</p>}
     </>}
   </div>;

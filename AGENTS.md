@@ -38,7 +38,8 @@ use the editor.
 - Quiz, blank, label and streak rules are pure functions in `src/lib/{quiz,blank,labels,gamification}.ts`, covered by `src/test/rules.test.ts`. Why: keeps the rules testable without UI.
 - AI model calls go only through server functions (`createServerFn`) using `@lovable.dev/ai-gateway`; never from the browser.
 
-- `learning_records` stores per-account card and quiz events independently of sample curriculum IDs; browser queries rely on RLS and database constraints, never shared in-memory progress. Why: sample lessons remain available without mixing users’ real records.
+- `secure-learning.ts` calls student/membership-checked RPCs: snapshot approved quiz questions, record sequential answers/hints/reviews, derive results, and atomically submit once per attempt. Direct writes to attempts, progress, submissions, learning records and study events are revoked. Why: client correctness flags and counts must never grant progress.
+- Card progress records distinct valid word IDs per student/homework and completes once from the actual set size. Why: arbitrary counts cannot inflate learning records.
 
 - Teacher sets, words and the sentence bank use `src/lib/catalog.ts` (Cloud, query keys start with `"catalog"`); sentences live in `bank_sentences` and attach to words via `word_sentence_links` (method/form/score/status). Exact-match links auto-approve, AI links are forced pending by trigger. Why: one sentence can serve many words and students see only approved links.
 - Bulk paste parsing and exact-match linking are pure functions in `src/lib/paste-parse.ts`, tested in `src/test/paste-parse.test.ts`. Why: bad lines are reported by number while valid lines still save.
