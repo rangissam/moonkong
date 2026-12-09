@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { BarChart3, Layers, LogOut, Library, School, TrendingUp } from "lucide-react";
+import { BarChart3, Layers, LogOut, Library, School, TrendingUp, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "./brand";
 import { PreviewSwitcher } from "./preview-switcher";
@@ -43,6 +43,7 @@ export function TeacherShell({ me, children }: { me: Me; children: ReactNode }) 
               <div className="font-semibold">{me.displayName} 선생님</div>
               <div className="text-xs text-muted-foreground">{me.email}</div>
             </div>
+            <Button asChild variant="ghost" size="sm"><Link to="/account"><UserRound /> 내 정보</Link></Button>
             <Button variant="outline" size="sm" onClick={signOut}>
               <LogOut /> 로그아웃
             </Button>
@@ -82,6 +83,7 @@ export function StudentShell({ me, children }: { me: Me; children: ReactNode }) 
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-sm font-semibold sm:inline">{me.displayName}</span>
+            <Button asChild variant="ghost" size="sm"><Link to="/account" aria-label="내 정보"><UserRound /> <span className="hidden sm:inline">내 정보</span></Link></Button>
             <Button variant="ghost" size="sm" onClick={signOut} aria-label="로그아웃">
               <LogOut /> <span className="hidden sm:inline">로그아웃</span>
             </Button>
