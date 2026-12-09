@@ -87,6 +87,7 @@ function parseAnswerRecord(raw: unknown): QuizAnswerRecord | null {
     firstTryCorrect: o["firstTryCorrect"],
     baseFormAttempt: o["baseFormAttempt"],
     hintUsed: o["hintUsed"],
+    ...(typeof o["finalCorrect"] === "boolean" ? { finalCorrect: o["finalCorrect"] } : {}),
   };
 }
 
@@ -668,6 +669,7 @@ export async function submitQuizResult(input: QuizSubmission) {
         firstTryCorrect: a.firstTryCorrect,
         baseFormAttempt: a.baseFormAttempt,
         hintUsed: a.hintUsed,
+        ...(typeof a.finalCorrect === "boolean" ? { finalCorrect: a.finalCorrect } : {}),
       })),
       wrongWordIds: summary.wrongWordIds,
       reviewCorrect: input.reviewCorrect,

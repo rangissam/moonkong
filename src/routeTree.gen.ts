@@ -19,6 +19,7 @@ import { Route as AuthenticatedTeacherRouteRouteImport } from './routes/_authent
 import { Route as AuthenticatedStudentIndexRouteImport } from './routes/_authenticated/student/index'
 import { Route as AuthenticatedTeacherIndexRouteImport } from './routes/_authenticated/teacher/index'
 import { Route as AuthenticatedTeacherClassesRouteImport } from './routes/_authenticated/teacher/classes'
+import { Route as AuthenticatedTeacherImprovementRouteImport } from './routes/_authenticated/teacher/improvement'
 import { Route as AuthenticatedTeacherSentencesRouteImport } from './routes/_authenticated/teacher/sentences'
 import { Route as AuthenticatedStudentQuizHomeworkIdRouteImport } from './routes/_authenticated/student/quiz/$homeworkId'
 import { Route as AuthenticatedStudentResultHomeworkIdRouteImport } from './routes/_authenticated/student/result/$homeworkId'
@@ -82,6 +83,12 @@ const AuthenticatedTeacherClassesRoute =
     path: '/classes',
     getParentRoute: () => AuthenticatedTeacherRouteRoute,
   } as any)
+const AuthenticatedTeacherImprovementRoute =
+  AuthenticatedTeacherImprovementRouteImport.update({
+    id: '/improvement',
+    path: '/improvement',
+    getParentRoute: () => AuthenticatedTeacherRouteRoute,
+  } as any)
 const AuthenticatedTeacherSentencesRoute =
   AuthenticatedTeacherSentencesRouteImport.update({
     id: '/sentences',
@@ -139,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/teacher': typeof AuthenticatedTeacherRouteRouteWithChildren
   '/start': typeof AuthenticatedStartRoute
   '/teacher/classes': typeof AuthenticatedTeacherClassesRoute
+  '/teacher/improvement': typeof AuthenticatedTeacherImprovementRoute
   '/teacher/sentences': typeof AuthenticatedTeacherSentencesRoute
   '/student/': typeof AuthenticatedStudentIndexRoute
   '/teacher/': typeof AuthenticatedTeacherIndexRoute
@@ -156,6 +164,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/start': typeof AuthenticatedStartRoute
   '/teacher/classes': typeof AuthenticatedTeacherClassesRoute
+  '/teacher/improvement': typeof AuthenticatedTeacherImprovementRoute
   '/teacher/sentences': typeof AuthenticatedTeacherSentencesRoute
   '/student': typeof AuthenticatedStudentIndexRoute
   '/teacher': typeof AuthenticatedTeacherIndexRoute
@@ -177,6 +186,7 @@ export interface FileRoutesById {
   '/_authenticated/teacher': typeof AuthenticatedTeacherRouteRouteWithChildren
   '/_authenticated/start': typeof AuthenticatedStartRoute
   '/_authenticated/teacher/classes': typeof AuthenticatedTeacherClassesRoute
+  '/_authenticated/teacher/improvement': typeof AuthenticatedTeacherImprovementRoute
   '/_authenticated/teacher/sentences': typeof AuthenticatedTeacherSentencesRoute
   '/_authenticated/student/': typeof AuthenticatedStudentIndexRoute
   '/_authenticated/teacher/': typeof AuthenticatedTeacherIndexRoute
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/start'
     | '/teacher/classes'
+    | '/teacher/improvement'
     | '/teacher/sentences'
     | '/student/'
     | '/teacher/'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/start'
     | '/teacher/classes'
+    | '/teacher/improvement'
     | '/teacher/sentences'
     | '/student'
     | '/teacher'
@@ -235,6 +247,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teacher'
     | '/_authenticated/start'
     | '/_authenticated/teacher/classes'
+    | '/_authenticated/teacher/improvement'
     | '/_authenticated/teacher/sentences'
     | '/_authenticated/student/'
     | '/_authenticated/teacher/'
@@ -326,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeacherClassesRouteImport
       parentRoute: typeof AuthenticatedTeacherRouteRoute
     }
+    '/_authenticated/teacher/improvement': {
+      id: '/_authenticated/teacher/improvement'
+      path: '/improvement'
+      fullPath: '/teacher/improvement'
+      preLoaderRoute: typeof AuthenticatedTeacherImprovementRouteImport
+      parentRoute: typeof AuthenticatedTeacherRouteRoute
+    }
     '/_authenticated/teacher/sentences': {
       id: '/_authenticated/teacher/sentences'
       path: '/sentences'
@@ -410,6 +430,7 @@ const AuthenticatedStudentRouteRouteWithChildren =
 
 interface AuthenticatedTeacherRouteRouteChildren {
   AuthenticatedTeacherClassesRoute: typeof AuthenticatedTeacherClassesRoute
+  AuthenticatedTeacherImprovementRoute: typeof AuthenticatedTeacherImprovementRoute
   AuthenticatedTeacherSentencesRoute: typeof AuthenticatedTeacherSentencesRoute
   AuthenticatedTeacherIndexRoute: typeof AuthenticatedTeacherIndexRoute
   AuthenticatedTeacherResultsHomeworkIdRoute: typeof AuthenticatedTeacherResultsHomeworkIdRoute
@@ -421,6 +442,7 @@ interface AuthenticatedTeacherRouteRouteChildren {
 const AuthenticatedTeacherRouteRouteChildren: AuthenticatedTeacherRouteRouteChildren =
   {
     AuthenticatedTeacherClassesRoute: AuthenticatedTeacherClassesRoute,
+    AuthenticatedTeacherImprovementRoute: AuthenticatedTeacherImprovementRoute,
     AuthenticatedTeacherSentencesRoute: AuthenticatedTeacherSentencesRoute,
     AuthenticatedTeacherIndexRoute: AuthenticatedTeacherIndexRoute,
     AuthenticatedTeacherResultsHomeworkIdRoute:

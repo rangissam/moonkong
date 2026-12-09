@@ -51,6 +51,8 @@ export interface QuizAnswerRecord {
   firstTryCorrect: boolean;
   baseFormAttempt: boolean;
   hintUsed: boolean;
+  /** 원형 재시도 후의 정답 여부. 과거 기록에는 없을 수 있다. */
+  finalCorrect?: boolean;
 }
 
 export interface StudentResult {

@@ -160,6 +160,7 @@ function QuizPage() {
         word: item.word,
         answer: typed.trim(),
         firstTryCorrect: correct && !baseFormAttempt,
+        finalCorrect: correct,
         baseFormAttempt,
         hintUsed,
       }]);

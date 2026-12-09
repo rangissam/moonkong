@@ -48,3 +48,6 @@ use the editor.
 
 - AI example generation and draft edits use authenticated `ai-examples.functions.ts` and atomic owner-scoped database RPCs; model output is validated in `ai-examples.ts`, new AI links stay pending, and exact matching reads only textbook rows. Why: prevent partial saves and unreviewed AI content from reaching students.
 - Every teacher always has at least one class: `ClassCodeBanner` in `TeacherShell` calls `ensureTeacherClass()` (once per session) and shows the join code at the top. `NewHomeworkDialog` in `components/app/assign-homework.tsx` is shared by the results page and set detail. Why: students need a code before any homework flow works.
+- Improvement metrics use owner-checked database RPCs and `improvement-queries.ts` (catalog keys); `improvement.ts` holds tested arithmetic. Why: aggregate all stored attempts without API row limits or cross-teacher access.
+- Search clicks record the first set timestamp before opening SentenceFinder; approved-link triggers track the last connection. Missing historical starts and retry outcomes remain unknown. Why: never estimate improvement metrics.
+- Quiz answers persist optional `finalCorrect` before wrong-answer review; improvement retry rates exclude legacy records lacking it. Why: distinguish base-form retries from later review without changing existing scoring.

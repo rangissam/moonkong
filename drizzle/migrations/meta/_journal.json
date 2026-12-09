@@ -22,6 +22,13 @@
       "when": 1796458332861,
       "tag": "0002_ai_sentence_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796786929562,
+      "tag": "0003_teacher_improvement_metrics",
+      "breakpoints": true
     }
   ]
 }

@@ -13,13 +13,16 @@ import { findWordForm } from '@/lib/blank';
 import { selectSemanticCandidates } from '@/lib/semantic';
 import { mockFetch } from '@/lib/preview-state';
 import { searchSemanticSentences, saveSemanticLink } from '@/lib/semantic.functions';
+import { recordSentenceSearch } from '@/lib/improvement-queries';
 import type { SetDetail } from '@/lib/catalog';
 
 type Candidate = Awaited<ReturnType<typeof searchSemanticSentences>>[number];
 
 export function SentenceFinder({ word }: { word: SetDetail['words'][number] }) {
   const [open,setOpen]=useState(false);
-  return <><Button variant="outline" size="sm" onClick={()=>setOpen(true)}><Search /> 문장 찾기</Button>
+  const queryClient=useQueryClient();
+  const start=useMutation({ mutationFn:()=>recordSentenceSearch(word.setId), onSuccess:()=>{setOpen(true); void queryClient.invalidateQueries({queryKey:['catalog','improvement',word.setId]});}, onError:(e)=>toast.error(e.message) });
+  return <><Button variant="outline" size="sm" disabled={start.isPending} onClick={()=>start.mutate()}><Search /> 문장 찾기</Button>
     <Dialog open={open} onOpenChange={setOpen}>
       {open && <FinderContent word={word} />}
     </Dialog></>;

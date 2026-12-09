@@ -301,6 +301,33 @@ export type Database = {
           },
         ]
       }
+      set_link_activity: {
+        Row: {
+          first_search_at: string | null
+          last_link_at: string | null
+          set_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          first_search_at?: string | null
+          last_link_at?: string | null
+          set_id: string
+        }
+        Update: {
+          first_search_at?: string | null
+          last_link_at?: string | null
+          set_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "set_link_activity_set_id_fkey"
+            columns: ["set_id"]
+            isOneToOne: true
+            referencedRelation: "word_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       study_events: {
         Row: {
           cards: number
@@ -495,6 +522,10 @@ export type Database = {
           text: string
         }[]
       }
+      get_improvement_metrics: {
+        Args: { target_set_id: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -529,6 +560,10 @@ export type Database = {
       owns_word: {
         Args: { _user_id: string; _word_id: string }
         Returns: boolean
+      }
+      record_sentence_search: {
+        Args: { target_set_id: string }
+        Returns: undefined
       }
       save_ai_sentence_pair: {
         Args: { examples: Json; target_word_id: string }
