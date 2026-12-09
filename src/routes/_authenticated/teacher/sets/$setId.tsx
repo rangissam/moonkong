@@ -25,9 +25,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/teacher/sets/$setId")({
   head: () => ({
     meta: [
-      { title: "세트 상세 — 문장단어 교사" },
+      { title: "세트 상세 — 문콩 교사" },
       { name: "description", content: "단어 목록과 단어별 교과서 문장·AI 예문을 관리하세요." },
-      { property: "og:title", content: "세트 상세 — 문장단어 교사" },
+      { property: "og:title", content: "세트 상세 — 문콩 교사" },
       { property: "og:description", content: "단어 목록과 단어별 연결 문장을 관리하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

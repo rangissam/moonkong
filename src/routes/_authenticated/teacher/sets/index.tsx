@@ -20,9 +20,9 @@ import type { Grade } from "@/lib/types";
 export const Route = createFileRoute("/_authenticated/teacher/sets/")({
   head: () => ({
     meta: [
-      { title: "단어 세트 — 문장단어 교사" },
+      { title: "단어 세트 — 문콩 교사" },
       { name: "description", content: "학년·단원별 단어 세트를 관리하세요." },
-      { property: "og:title", content: "단어 세트 — 문장단어 교사" },
+      { property: "og:title", content: "단어 세트 — 문콩 교사" },
       { property: "og:description", content: "학년·단원별 단어 세트를 관리하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

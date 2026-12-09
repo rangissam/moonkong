@@ -17,9 +17,9 @@ import { lovable } from "@/integrations/lovable";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "로그인 — 문장단어" },
-      { name: "description", content: "문장단어에 로그인하거나 새 계정을 만드세요." },
-      { property: "og:title", content: "로그인 — 문장단어" },
+      { title: "로그인 — 문콩" },
+      { name: "description", content: "문콩에 로그인하거나 새 계정을 만드세요." },
+      { property: "og:title", content: "로그인 — 문콩" },
       { property: "og:description", content: "교사와 학생 모두 이메일로 로그인해요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

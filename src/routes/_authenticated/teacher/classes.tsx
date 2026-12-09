@@ -17,9 +17,9 @@ import type { Grade } from "@/lib/types";
 export const Route = createFileRoute("/_authenticated/teacher/classes")({
   head: () => ({
     meta: [
-      { title: "우리 반 — 문장단어 교사" },
+      { title: "우리 반 — 문콩 교사" },
       { name: "description", content: "반을 만들고 참여 코드를 학생에게 알려 주세요." },
-      { property: "og:title", content: "우리 반 — 문장단어 교사" },
+      { property: "og:title", content: "우리 반 — 문콩 교사" },
       { property: "og:description", content: "반을 만들고 참여 코드를 학생에게 알려 주세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/student/")({
   head: () => ({
     meta: [
-      { title: "내 숙제 — 문장단어" },
+      { title: "내 숙제 — 문콩" },
       { name: "description", content: "선생님이 낸 단어 숙제를 카드로 익히고 문장 빈칸 퀴즈로 풀어요." },
-      { property: "og:title", content: "내 숙제 — 문장단어" },
+      { property: "og:title", content: "내 숙제 — 문콩" },
       { property: "og:description", content: "카드 학습과 문장 빈칸 퀴즈로 단어 숙제를 해요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

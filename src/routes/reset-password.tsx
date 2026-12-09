@@ -11,9 +11,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "비밀번호 재설정 — 문장단어" },
+      { title: "비밀번호 재설정 — 문콩" },
       { name: "description", content: "새 비밀번호를 설정하세요." },
-      { property: "og:title", content: "비밀번호 재설정 — 문장단어" },
+      { property: "og:title", content: "비밀번호 재설정 — 문콩" },
       { property: "og:description", content: "새 비밀번호를 설정하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

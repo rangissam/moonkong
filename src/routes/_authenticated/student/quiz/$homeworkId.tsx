@@ -16,9 +16,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/student/quiz/$homeworkId")({
   head: () => ({
     meta: [
-      { title: "문장 빈칸 퀴즈 — 문장단어" },
+      { title: "문장 빈칸 퀴즈 — 문콩" },
       { name: "description", content: "교과서 문장 속 빈칸에 알맞은 형태를 직접 입력해요. 필요하면 보기 힌트를 열 수 있어요." },
-      { property: "og:title", content: "문장 빈칸 퀴즈 — 문장단어" },
+      { property: "og:title", content: "문장 빈칸 퀴즈 — 문콩" },
       { property: "og:description", content: "문장에 맞는 단어 형태를 직접 입력하고, 원형을 쓰면 한 번 더 생각해 봐요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -52,3 +52,5 @@ use the editor.
 - Improvement metrics use owner-checked database RPCs and `improvement-queries.ts` (catalog keys); `improvement.ts` holds tested arithmetic. Why: aggregate all stored attempts without API row limits or cross-teacher access.
 - Search clicks record the first set timestamp before opening SentenceFinder; approved-link triggers track the last connection. Missing historical starts and retry outcomes remain unknown. Why: never estimate improvement metrics.
 - Quiz answers persist optional `finalCorrect` before wrong-answer review; improvement retry rates exclude legacy records lacking it. Why: distinguish base-form retries from later review without changing existing scoring.
+
+- Shared branding lives in `components/app/brand.tsx`; mascot media uses a CDN asset pointer and its cropped favicon stays in `public`. Why: keep headers and the landing illustration consistent without shipping large media in the repo.

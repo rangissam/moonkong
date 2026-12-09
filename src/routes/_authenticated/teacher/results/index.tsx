@@ -15,9 +15,9 @@ import { NewHomeworkDialog } from "@/components/app/assign-homework";
 export const Route = createFileRoute("/_authenticated/teacher/results/")({
   head: () => ({
     meta: [
-      { title: "숙제 결과 — 문장단어 교사" },
+      { title: "숙제 결과 — 문콩 교사" },
       { name: "description", content: "반별 문장 빈칸 숙제의 제출률과 평균 점수를 확인하세요." },
-      { property: "og:title", content: "숙제 결과 — 문장단어 교사" },
+      { property: "og:title", content: "숙제 결과 — 문콩 교사" },
       { property: "og:description", content: "반별 숙제 제출률과 평균 점수를 확인하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

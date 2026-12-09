@@ -22,9 +22,9 @@ export const Route = createFileRoute('/_authenticated/teacher/improvement')({
   errorComponent: MetricsError,
   notFoundComponent: () => <EmptyState title="개선 지표를 찾을 수 없어요" />,
   head: () => ({ meta: [
-    { title: '개선 지표 — 문장단어 교사' },
+    { title: '개선 지표 — 문콩 교사' },
     { name: 'description', content: '세트별 승인 문장 연결과 학생의 문장 빈칸 퀴즈 기록을 숫자로 확인하세요.' },
-    { property: 'og:title', content: '개선 지표 — 문장단어 교사' },
+    { property: 'og:title', content: '개선 지표 — 문콩 교사' },
     { property: 'og:description', content: '저장된 연결·학생 답안 기록으로 계산하는 세트별 학습 지표입니다.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }),

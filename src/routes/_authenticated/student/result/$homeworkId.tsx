@@ -10,9 +10,9 @@ import { studentResultQuery } from "@/lib/homeworks";
 export const Route = createFileRoute("/_authenticated/student/result/$homeworkId")({
   head: () => ({
     meta: [
-      { title: "퀴즈 결과 — 문장단어" },
+      { title: "퀴즈 결과 — 문콩" },
       { name: "description", content: "문장 빈칸 퀴즈 결과와 다시 볼 단어를 확인해요." },
-      { property: "og:title", content: "퀴즈 결과 — 문장단어" },
+      { property: "og:title", content: "퀴즈 결과 — 문콩" },
       { property: "og:description", content: "퀴즈 결과와 다시 볼 단어를 확인해요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

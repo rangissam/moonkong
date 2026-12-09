@@ -6,9 +6,9 @@ import { roleHome } from "@/lib/access";
 
 export const Route = createFileRoute("/_authenticated/start")({
   head: () => ({ meta: [
-    { title: "내 학습 화면 — 문장단어" },
+    { title: "내 학습 화면 — 문콩" },
     { name: "description", content: "계정에 지정된 교사 또는 학생 화면으로 이동해요." },
-    { property: "og:title", content: "내 학습 화면 — 문장단어" },
+    { property: "og:title", content: "내 학습 화면 — 문콩" },
     { property: "og:description", content: "계정에 지정된 학습 화면을 열어요." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

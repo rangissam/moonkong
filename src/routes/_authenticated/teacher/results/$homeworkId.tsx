@@ -16,9 +16,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/teacher/results/$homeworkId")({
   head: () => ({
     meta: [
-      { title: "숙제 결과 상세 — 문장단어 교사" },
+      { title: "숙제 결과 상세 — 문콩 교사" },
       { name: "description", content: "학생별 점수와 단어별 첫 시도 정답률을 확인하세요." },
-      { property: "og:title", content: "숙제 결과 상세 — 문장단어 교사" },
+      { property: "og:title", content: "숙제 결과 상세 — 문콩 교사" },
       { property: "og:description", content: "학생별 점수와 단어별 첫 시도 정답률을 확인하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

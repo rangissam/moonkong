@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/student/study/$homeworkId")({
   head: () => ({
     meta: [
-      { title: "카드 학습 — 문장단어" },
+      { title: "카드 학습 — 문콩" },
       { name: "description", content: "단어 카드를 넘기며 교과서 문장 속 쓰임을 익혀요." },
-      { property: "og:title", content: "카드 학습 — 문장단어" },
+      { property: "og:title", content: "카드 학습 — 문콩" },
       { property: "og:description", content: "단어 카드로 문장 속 쓰임을 익혀요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

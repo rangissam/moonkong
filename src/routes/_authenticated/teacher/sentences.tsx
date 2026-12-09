@@ -22,9 +22,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/teacher/sentences")({
   head: () => ({
     meta: [
-      { title: "문장 은행 — 문장단어 교사" },
+      { title: "문장 은행 — 문콩 교사" },
       { name: "description", content: "모든 세트의 교과서 문장과 AI 예문을 한곳에서 검색하고 승인하세요." },
-      { property: "og:title", content: "문장 은행 — 문장단어 교사" },
+      { property: "og:title", content: "문장 은행 — 문콩 교사" },
       { property: "og:description", content: "교과서 문장과 AI 예문을 한곳에서 관리하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
