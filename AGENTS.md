@@ -55,3 +55,4 @@ use the editor.
 
 - Shared branding lives in `components/app/brand.tsx`; mascot media uses a CDN asset pointer and its cropped favicon stays in `public`. Why: keep headers and the landing illustration consistent without shipping large media in the repo.
 - Teacher role at signup comes only from `handle_new_user` matching `teacher_code` metadata against private `public.teacher_signup_codes` (no client grants); empty code = student, wrong code rejects signup. Why: users must not self-assign roles.
+- `start_quiz_attempt` never returns answers; `quiz_attempt_action` returns `correctAnswer` only after grading and builds hint choices server-side; hinted questions never count as first-try correct. `quiz_excluded_words` mirrors the quiz selection rule for the assign dialog. Why: answers must not leak to the browser and metrics must reflect unaided recall.
