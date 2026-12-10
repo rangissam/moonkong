@@ -10,9 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LoadingState } from "@/components/app/states";
 import { teacherSetsQuery } from "@/lib/catalog";
-import { createHomework, homeworkKeys, teacherClassesQuery } from "@/lib/homeworks";
+import { createHomework, homeworkKeys, quizExcludedWordsQuery, teacherClassesQuery } from "@/lib/homeworks";
 
-export function NewHomeworkDialog({ fixedSetId, defaultTitle = "", missingWords = 0 }: { fixedSetId?: string; defaultTitle?: string; missingWords?: number } = {}) {
+export function NewHomeworkDialog({ fixedSetId, defaultTitle = "", }: { fixedSetId?: string; defaultTitle?: string } = {}) {
   const queryClient = useQueryClient();
   const classes = useQuery(teacherClassesQuery());
   const sets = useQuery(teacherSetsQuery());
@@ -27,6 +27,7 @@ export function NewHomeworkDialog({ fixedSetId, defaultTitle = "", missingWords 
   const setRows = sets.data ?? [];
   const chosenClass = classId || classRows[0]?.id || "";
   const chosenSet = fixedSetId || setId || setRows[0]?.id || "";
+  const excluded = useQuery({ ...quizExcludedWordsQuery(chosenSet), enabled: open && !!chosenSet });
   const ready = classRows.length > 0 && setRows.length > 0;
 
   async function submit() {
@@ -107,9 +108,18 @@ export function NewHomeworkDialog({ fixedSetId, defaultTitle = "", missingWords 
                 <Input id="hw-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="h-11 rounded-xl" />
               </div>
             </div>
-            {missingWords > 0 && (
-              <p className="rounded-xl bg-warning-soft px-3 py-2 text-sm">승인된 문장이 없는 단어 {missingWords}개는 퀴즈에서 빠져요.</p>
-            )}
+            {excluded.isError ? (
+              <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">퀴즈에서 빠지는 단어를 확인하지 못했어요. <button type="button" className="font-semibold text-primary" onClick={() => void excluded.refetch()}>다시 시도</button></p>
+            ) : excluded.data && excluded.data.length > 0 ? (
+              <div className="rounded-xl bg-warning-soft px-3 py-2 text-sm">
+                <p className="font-semibold">퀴즈에서 빠지는 단어 {excluded.data.length}개</p>
+                <ul className="mt-1 max-h-32 space-y-0.5 overflow-y-auto">
+                  {excluded.data.map((w) => (
+                    <li key={w.wordId}><span lang="en" className="font-en font-semibold">{w.word}</span> · {w.reason === "no-approved" ? "승인된 문장이 없어요" : "문장에서 형태를 찾을 수 없어요"}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {!fixedSetId && <div className="space-y-2">
               <Label>단어 세트</Label>
               <Select value={chosenSet} onValueChange={setSetId}>

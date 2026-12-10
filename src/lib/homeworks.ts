@@ -708,3 +708,15 @@ export const studentResultQuery = (homeworkId: string) =>
         };
       }, null),
   });
+
+export interface ExcludedQuizWord { wordId: string; word: string; reason: "no-approved" | "form-missing" }
+/** 승인 문장이 없거나 문장 속 형태를 찾지 못해 퀴즈에서 빠지는 단어 (서버의 출제 규칙과 같다). */
+export const quizExcludedWordsQuery = (setId: string) => queryOptions({
+  queryKey: [...homeworkKeys.all, "quiz-excluded", setId],
+  enabled: !!setId,
+  queryFn: () => mockFetch(async () => {
+    const { data, error } = await supabase.rpc("quiz_excluded_words", { target_set_id: setId });
+    if (error) throw new Error("퀴즈에서 빠지는 단어를 확인하지 못했어요.");
+    return (Array.isArray(data) ? data : []) as unknown as ExcludedQuizWord[];
+  }, []),
+});

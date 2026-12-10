@@ -82,7 +82,8 @@ function Metrics({ setId }: { setId: string }) {
     <h2 className="text-lg font-bold">학생 퀴즈 지표</h2>
     {!data.attempts ? <EmptyState title="아직 학생 기록이 없어요" description="이 세트의 문장 빈칸 퀴즈 제출 기록이 쌓이면 정답률이 표시돼요." /> : <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <MetricCard label="문장 빈칸 퀴즈 첫 시도 정답률" value={percent(values.firstTryRate)} description={`첫 시도 정답 ${data.firstCorrect}개 ÷ 기록된 문제 ${data.attempts}개`} />
+        <MetricCard label="힌트 없이 첫 시도 정답률" value={percent(values.noHintFirstTryRate)} description={`힌트를 보지 않고 첫 입력에서 맞힌 ${data.firstCorrectNoHint}개 ÷ 기록된 문제 ${data.attempts}개`} />
+        <MetricCard label="첫 입력 정답률 (힌트 포함)" value={percent(values.firstTryRate)} description={`힌트를 봤더라도 원형 입력 없이 첫 입력에서 맞힌 ${data.firstCorrect}개 ÷ 기록된 문제 ${data.attempts}개. 힌트를 본 문제는 학생 기록의 첫 시도 정답으로 세지 않아요.`} />
         <MetricCard label="원형 입력 후 재시도 성공률" value={percent(values.retryRate)} description={`원형 입력 후 다시 써서 정답 ${data.retryCorrect}개 ÷ 성공 여부가 기록된 원형 재시도 ${data.retryAttempts}개. 오답 복습은 제외해요.`} />
       </div>
       <p className="text-sm text-muted-foreground">이 세트의 모든 퀴즈 제출 시도를 합산해요. 제출 {data.submissionCount}회 · 문제 {data.attempts}개. 새 제출은 서버가 채점한 기록이에요. 기존 제출은 새 채점 방식으로 다시 검증되지 않았어요.</p>

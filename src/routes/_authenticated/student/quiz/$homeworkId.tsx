@@ -64,7 +64,9 @@ function QuizPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const query = useQuery({ ...secureQuizQuery(homeworkId), staleTime: Infinity, refetchOnWindowFocus: false });
-  const items = query.data?.items ?? [];
+  const [revealed, setRevealed] = useState<Record<string, string>>({});
+  const [hintChoices, setHintChoices] = useState<Record<string, string[]>>({});
+  const items: QuizItem[] = (query.data?.items ?? []).map((i) => ({ ...i, answer: revealed[i.id] ?? "", choices: hintChoices[i.id] ?? [] }));
 
   const [saving, setSaving] = useState(false);
   const [phase, setPhase] = useState<Phase>("first");
@@ -151,7 +153,9 @@ function QuizPage() {
           inputRef.current?.focus(); inputRef.current?.select();
           return;
         }
-        if (!response.record) throw new Error('답안 기록을 확인하지 못했어요.');
+        if (!response.record || response.correctAnswer === undefined) throw new Error('답안 기록을 확인하지 못했어요.');
+        const correctAnswer = response.correctAnswer;
+        setRevealed(current => ({ ...current, [item.id]: correctAnswer }));
         const correct = response.record.finalCorrect;
         setFeedback(correct ? 'correct' : 'wrong');
         if (!correct) setWrongIds(current => [...new Set([...current,item.id])]);
@@ -178,7 +182,10 @@ function QuizPage() {
                 if (busy || !query.data) return;
                 if (showHints) { setShowHints(false); return; }
                 try {
-                  await actionMutation.mutateAsync({ attemptId: query.data.attemptId, questionId: item.id, action: 'hint', requestId: crypto.randomUUID() });
+                  const response = await actionMutation.mutateAsync({ attemptId: query.data.attemptId, questionId: item.id, action: 'hint', requestId: crypto.randomUUID() });
+                  if (!response.choices) throw new Error('힌트를 열지 못했어요.');
+                  const choices = response.choices;
+                  setHintChoices(current => ({ ...current, [item.id]: choices }));
                   setShowHints(true);
                 } catch (error) { toast.error(error instanceof Error ? error.message : '힌트를 열지 못했어요.'); }
               }}

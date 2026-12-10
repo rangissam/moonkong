@@ -75,7 +75,7 @@ function SetDetailPage() {
         eyebrow={<div className="flex items-center gap-3">{back}<LevelTag grade={set.grade} unit={set.unit} /></div>}
         title={set.title}
         description={set.description}
-        actions={<NewHomeworkDialog fixedSetId={set.id} defaultTitle={`${set.title} 숙제`} missingWords={all.filter((w) => !w.sentences.some((s) => s.status === "approved")).length} />}
+        actions={<NewHomeworkDialog fixedSetId={set.id} defaultTitle={`${set.title} 숙제`} />}
       />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">

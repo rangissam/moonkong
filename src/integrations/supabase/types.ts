@@ -690,6 +690,7 @@ export type Database = {
         }
         Returns: Json
       }
+      quiz_excluded_words: { Args: { target_set_id: string }; Returns: Json }
       record_card_seen: {
         Args: { target_homework_id: string; target_word_id: string }
         Returns: undefined

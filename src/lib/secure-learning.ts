@@ -6,25 +6,17 @@ import { mockFetch } from './preview-state';
 export const secureAnswerSchema = z.object({
   wordId: z.string(), word: z.string(), answer: z.string(), firstTryCorrect: z.boolean(), baseFormAttempt: z.boolean(), hintUsed: z.boolean(), finalCorrect: z.boolean(),
 });
-const itemSchema = z.object({ id: z.string(), wordId: z.string(), word: z.string(), meaning: z.string(), before: z.string(), answer: z.string(), after: z.string(), translation: z.string(), source: z.enum(['textbook','ai']), unit: z.number().nullable(), choices: z.array(z.string()) });
+const itemSchema = z.object({ id: z.string(), wordId: z.string(), word: z.string(), meaning: z.string(), before: z.string(), after: z.string(), translation: z.string(), source: z.enum(['textbook','ai']), unit: z.number().nullable() });
 const attemptSchema = z.object({ attemptId: z.string().uuid(), items: z.array(itemSchema) });
-export const actionSchema = z.object({ grade: z.enum(['correct','base-form','incorrect']).optional(), record: secureAnswerSchema.optional(), correct: z.boolean().optional(), hintUsed: z.boolean().optional() });
+export const actionSchema = z.object({ grade: z.enum(['correct','base-form','incorrect']).optional(), record: secureAnswerSchema.optional(), correct: z.boolean().optional(), hintUsed: z.boolean().optional(), choices: z.array(z.string()).optional(), correctAnswer: z.string().optional() });
 export const actionInputSchema = z.object({ attemptId: z.string().uuid(), questionId: z.string().uuid(), action: z.enum(['answer','hint','review']), answer: z.string().max(200).default(''), requestId: z.string().uuid() }).strict();
 export type SecureAction = z.input<typeof actionInputSchema>;
 export async function startQuizAttempt(homeworkId: string) {
   const { data, error } = await supabase.rpc('start_quiz_attempt', { target_homework_id: z.string().uuid().parse(homeworkId) });
   if (error) throw new Error('퀴즈를 시작하지 못했어요. 다시 시도해 주세요.');
   const attempt = attemptSchema.parse(data);
-  const pool = [...new Set(attempt.items.map(i => i.answer))];
-  return { ...attempt, items: attempt.items.map(i => {
-    const choices = [i.answer, ...pool.filter(v => v.toLowerCase() !== i.answer.toLowerCase()).slice(0,3)];
-    for (let index = choices.length - 1; index > 0; index--) {
-      const target = Math.floor(Math.random() * (index + 1));
-      const current = choices[index]; const other = choices[target];
-      if (current !== undefined && other !== undefined) { choices[index] = other; choices[target] = current; }
-    }
-    return { ...i, choices };
-  }) };
+  // 정답은 채점 뒤에만 서버가 알려 주므로 빈 값으로 시작한다.
+  return { ...attempt, items: attempt.items.map(i => ({ ...i, answer: '', choices: [] as string[] })) };
 }
 export const secureQuizQuery = (homeworkId: string) => queryOptions({
   queryKey: ['homework', 'secure-quiz', homeworkId], retry: false, staleTime: Infinity, gcTime: 0,
