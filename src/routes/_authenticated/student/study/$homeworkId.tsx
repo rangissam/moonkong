@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { HighlightedSentence } from "@/components/app/highlighted-sentence";
 import { SourceBadge } from "@/components/app/labels";
+import { BackSection, FormsSection, GrammarBadges } from "@/components/app/word-back";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
 import { partOfSpeechLabel } from "@/lib/labels";
 import { homeworkKeys, studentHomeworkQuery } from "@/lib/homeworks";
@@ -45,13 +46,15 @@ function StudyPage() {
   if (query.isError) return <div className="mx-auto max-w-xl"><div className="mb-4">{back}</div><ErrorState title="카드를 불러오지 못했어요" onRetry={() => void query.refetch()} /></div>;
   if (!query.data) return <div className="mx-auto max-w-xl"><div className="mb-4">{back}</div><EmptyState title="숙제를 찾을 수 없어요" action={<Button asChild variant="outline"><Link to="/student">내 숙제로</Link></Button>} /></div>;
 
-  const { homework, words, sentences } = query.data;
+  const { homework, words, sentences, allowed, set } = query.data;
   if (words.length === 0)
     return <div className="mx-auto max-w-xl"><div className="mb-4">{back}</div><EmptyState title="아직 카드가 없어요" description="선생님이 단어를 넣으면 카드가 생겨요." /></div>;
 
   const word = words[Math.min(index, words.length - 1)];
   if (!word) return null;
   const wordSentences = sentences.filter((s) => s.wordId === word.id);
+  const textbook = wordSentences.filter((s) => s.source === "textbook");
+  const usage = wordSentences.filter((s) => s.source === "ai").slice(0, 3);
   const isLast = index === words.length - 1;
 
   const go = async (next: number) => {
@@ -86,44 +89,54 @@ function StudyPage() {
         <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((index + 1) / words.length) * 100}%` }} />
       </div>
 
-      <button
-        type="button"
-        onClick={() => setFlipped((f) => !f)}
-        aria-label={flipped ? "단어 면 보기" : "뜻과 문장 보기"}
-        className={cn(
-          "mt-6 flex min-h-[22rem] w-full flex-col rounded-[2rem] border-2 p-6 text-left shadow-[var(--shadow-soft)] transition-colors sm:p-8",
-          flipped ? "border-primary/30 bg-card" : "border-transparent bg-card",
-        )}
-      >
-        {!flipped ? (
-          <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <span className="text-xs font-semibold text-muted-foreground">{partOfSpeechLabel(word.partOfSpeech)}</span>
-            <span lang="en" className="font-en mt-2 text-5xl font-bold">{word.word}</span>
-            <span className="mt-8 inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground"><RotateCcw className="size-3.5" /> 눌러서 뜻과 문장 보기</span>
-          </div>
-        ) : (
-          <div className="flex flex-1 flex-col">
-            <div className="flex items-baseline gap-3">
-              <span lang="en" className="font-en text-2xl font-bold">{word.word}</span>
+      {!flipped ? (
+        <button
+          type="button"
+          onClick={() => setFlipped(true)}
+          aria-label="뜻과 문장 보기"
+          className="mt-6 flex min-h-[22rem] w-full flex-col items-center justify-center rounded-[2rem] border-2 border-transparent bg-card p-6 text-center shadow-[var(--shadow-soft)] sm:p-8"
+        >
+          <span className="text-xs font-semibold text-muted-foreground">{partOfSpeechLabel(word.partOfSpeech)}</span>
+          <span lang="en" className="font-en mt-2 text-5xl font-bold">{word.word}</span>
+          <span className="mt-8 inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground"><RotateCcw className="size-3.5" /> 눌러서 뜻과 문장 보기</span>
+        </button>
+      ) : (
+        <div className="mt-6 flex min-h-[22rem] w-full flex-col rounded-[2rem] border-2 border-primary/30 bg-card p-5 shadow-[var(--shadow-soft)] sm:p-8">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+            <div className="min-w-0">
+              <span lang="en" className="font-en mr-3 text-2xl font-bold">{word.word}</span>
               <span className="text-lg font-bold text-primary">{word.meaning}</span>
             </div>
-            <div className="mt-5 space-y-4">
-              {wordSentences.length === 0 ? (
-                <p className="text-sm text-muted-foreground">아직 공개된 문장이 없어요.</p>
-              ) : (
-                wordSentences.map((s) => (
-                  <div key={s.id} className="rounded-2xl bg-muted/60 p-4">
+            <Button variant="ghost" size="sm" onClick={() => setFlipped(false)} aria-label="단어 면 보기"><RotateCcw /> 앞면</Button>
+          </div>
+          <div className="mt-4 space-y-3">
+            <BackSection title="교과서 문장" count={textbook.length}>
+              {textbook.length === 0 ? <p className="text-sm text-muted-foreground">아직 공개된 교과서 문장이 없어요.</p> : textbook.map((s) => (
+                <div key={s.id}>
+                  <SourceBadge source={s.source} unit={s.unit} />
+                  <HighlightedSentence text={s.text} form={s.answerForm} unlearned={s.formLearned === false} className={cn("mt-2", s.formLearned === false && "text-muted-foreground/70")} />
+                  {s.formLearned === false && <p className="mt-1 text-xs font-semibold text-muted-foreground">아직 배우지 않은 형태예요</p>}
+                  {s.translation && <p className="mt-1 text-sm text-muted-foreground">{s.translation}</p>}
+                </div>
+              ))}
+            </BackSection>
+            {usage.length > 0 && (
+              <BackSection title="다른 쓰임" count={usage.length}>
+                {usage.map((s) => (
+                  <div key={s.id}>
                     <SourceBadge source={s.source} unit={s.unit} />
                     <HighlightedSentence text={s.text} form={s.answerForm} unlearned={s.formLearned === false} className={cn("mt-2", s.formLearned === false && "text-muted-foreground/70")} />
-                    {s.formLearned === false && <p className="mt-1 text-xs font-semibold text-muted-foreground">아직 배우지 않은 형태</p>}
+                    {s.formLearned === false && <p className="mt-1 text-xs font-semibold text-muted-foreground">아직 배우지 않은 형태예요</p>}
                     {s.translation && <p className="mt-1 text-sm text-muted-foreground">{s.translation}</p>}
+                    <GrammarBadges tags={s.grammarTags} allowed={allowed} setGrade={set.grade} />
                   </div>
-                ))
-              )}
-            </div>
+                ))}
+              </BackSection>
+            )}
+            <FormsSection word={word.word} partOfSpeech={word.partOfSpeech} allowedKinds={allowed.kinds} />
           </div>
-        )}
-      </button>
+        </div>
+      )}
 
       <div className="mt-6 grid grid-cols-2 gap-3">
         <Button variant="outline" size="lg" onClick={() => go(index - 1)} disabled={index === 0 || saving}>

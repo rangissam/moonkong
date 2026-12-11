@@ -19,6 +19,8 @@ import { describeErrors, parseWordLines } from "@/lib/paste-parse";
 import type { Sentence, WordSet } from "@/lib/types";
 import { addWords, deleteLink, deleteWord, teacherSetDetailQuery, type SetDetail } from "@/lib/catalog";
 import { AIExampleEditor, AIExampleGenerator } from "@/components/app/ai-examples";
+import { BackSection, FormsSection, GrammarBadges } from "@/components/app/word-back";
+import { allowedGrammarQuery, type AllowedGrammar as AllowedGrammarData } from "@/lib/grammar";
 import { NewHomeworkDialog } from "@/components/app/assign-homework";
 import { SentenceFinder } from "@/components/app/sentence-finder";
 import { cn } from "@/lib/utils";
@@ -134,8 +136,11 @@ function WordCard({ word, grade }: { word: SetDetail["words"][number]; grade: Wo
   const removeWord = useMutation({ mutationFn: () => deleteWord(word.id), onSuccess: () => { refresh(); toast.success("단어를 지웠어요."); }, onError });
   const removeLink = useMutation({ mutationFn: (id: string) => deleteLink(id), onSuccess: refresh, onError });
 
+  const allowed = useQuery(allowedGrammarQuery(word.setId));
+  const textbookLinks = word.sentences.filter((s) => s.source === "textbook");
+  const usageLinks = word.sentences.filter((s) => s.source === "ai");
   return (
-    <article className="rounded-3xl border bg-card p-6 shadow-[var(--shadow-soft)]">
+    <article className="rounded-3xl border bg-card p-4 sm:p-6 shadow-[var(--shadow-soft)]">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-baseline gap-3">
@@ -149,12 +154,20 @@ function WordCard({ word, grade }: { word: SetDetail["words"][number]; grade: Wo
         </Button>
       </header>
 
-      <ul className="mt-5 space-y-3">
-        {word.sentences.length === 0 && (
-          <li className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">연결된 문장이 없어요. 문장 은행에 이 단어가 들어간 교과서 문장을 등록하면 자동으로 연결돼요.</li>
+      <div className="mt-5 space-y-3">
+        <BackSection title="교과서 문장" count={textbookLinks.length}>
+          {textbookLinks.length === 0 ? (
+            <p className="text-sm text-muted-foreground">연결된 교과서 문장이 없어요. 문장 은행에 이 단어가 들어간 교과서 문장을 등록하면 자동으로 연결돼요.</p>
+          ) : <ul className="space-y-3">{textbookLinks.map((s) => <LinkItem key={s.id} s={s} setGrade={grade} allowed={allowed.data} onDelete={() => removeLink.mutate(s.id)} />)}</ul>}
+        </BackSection>
+        {usageLinks.length > 0 && (
+          <BackSection title="다른 쓰임" count={usageLinks.length}>
+            <p className="text-xs text-muted-foreground">학생에게는 승인된 예문 중 최대 3개가 보여요.</p>
+            <ul className="space-y-3">{usageLinks.map((s) => <LinkItem key={s.id} s={s} setGrade={grade} allowed={allowed.data} onDelete={() => removeLink.mutate(s.id)} />)}</ul>
+          </BackSection>
         )}
-        {word.sentences.map((s) => <LinkItem key={s.id} s={s} onDelete={() => removeLink.mutate(s.id)} />)}
-      </ul>
+        <FormsSection word={word.word} partOfSpeech={word.partOfSpeech} allowedKinds={allowed.data?.kinds} />
+      </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <SentenceFinder word={word} />
@@ -167,7 +180,7 @@ function WordCard({ word, grade }: { word: SetDetail["words"][number]; grade: Wo
   );
 }
 
-function LinkItem({ s, onDelete }: { s: Sentence; onDelete: () => void }) {
+function LinkItem({ s, onDelete, setGrade, allowed }: { s: Sentence; onDelete: () => void; setGrade: number; allowed: AllowedGrammarData | undefined }) {
   return (
     <li className={cn("rounded-2xl border p-4", s.status === "pending" && "border-warning/40 bg-warning-soft/40", s.status === "rejected" && "opacity-60")}>
       <div className="flex flex-wrap items-center gap-2">
@@ -176,7 +189,7 @@ function LinkItem({ s, onDelete }: { s: Sentence; onDelete: () => void }) {
         {s.method && <span className="text-xs text-muted-foreground">{METHOD_LABEL[s.method]} · 점수 {Math.round((s.score ?? 0) * 100)}</span>}
       </div>
       <HighlightedSentence text={s.text} form={s.answerForm} className="mt-3" />
-      {!!s.grammarTags?.length && <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="쓴 문법">{s.grammarTags.map(g => <li key={g} className="rounded-full bg-ai/10 px-2 py-0.5 text-xs font-semibold text-ai">{g}</li>)}</ul>}
+      <GrammarBadges tags={s.grammarTags} allowed={allowed} setGrade={setGrade} />
       {s.translation && <p className="mt-1 text-sm text-muted-foreground">{s.translation}</p>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">문장 속 형태: <b lang="en" className="font-en text-foreground">{s.answerForm}</b></span>

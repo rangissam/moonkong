@@ -5,7 +5,7 @@ import { mockFetch } from './preview-state';
 
 export interface GrammarPoint { code: string; name: string; sort: number }
 export interface TeacherGrammarUnit { grade: number; unit: number; code: string }
-export const allowedGrammarSchema = z.object({ grammar: z.array(z.object({ code: z.string(), name: z.string() })), kinds: z.array(z.string()) });
+export const allowedGrammarSchema = z.object({ grammar: z.array(z.object({ code: z.string(), name: z.string(), grade: z.number().nullish(), unit: z.number().nullish() })), kinds: z.array(z.string()) });
 export type AllowedGrammar = z.infer<typeof allowedGrammarSchema>;
 
 /** Allowed grammar codes for a set: unit 0, every earlier grade, and units 1..unit of the set's grade. */

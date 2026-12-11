@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { mockFetch } from "./preview-state";
 import { type LearningRecord } from "./learning-records";
 import { visibleToStudents } from "./quiz";
-import { fetchAllowedGrammar } from "./grammar";
+import { fetchAllowedGrammar, type AllowedGrammar } from "./grammar";
 import { isFormAllowed } from "./word-forms";
 import type { Grade, Homework, LinkMethod, QuizAnswerRecord, Sentence, SentenceStatus, StudentResult, Word, WordSet } from "./types";
 
@@ -42,7 +42,7 @@ type MemberRow = { class_id: string; student_id: string };
 type ProfileRow = { id: string; display_name: string };
 type SubmissionRow = { id: string; homework_id: string; student_id: string; score: number; total: number; created_at: string; answers: unknown };
 type LinkRow = {
-  id: string; word_id: string; form: string; method: string; status: string; score: number; form_kind?: string | null;
+  id: string; word_id: string; form: string; method: string; status: string; score: number; form_kind?: string | null; grammar_tags?: string[] | null;
   bank_sentences: { text: string; translation: string; source: string; unit: number | null } | null;
 };
 
@@ -63,6 +63,7 @@ const toSentence = (l: LinkRow): Sentence => ({
   status: l.status as SentenceStatus,
   method: l.method as LinkMethod,
   formKind: l.form_kind ?? null,
+  grammarTags: l.grammar_tags ?? [],
 });
 
 // ---------- 순수 규칙 (테스트 대상) ----------
@@ -587,6 +588,7 @@ export const studentHomeQuery = () =>
 export interface StudentHomeworkDetail {
   homework: Homework;
   set: WordSet;
+  allowed: AllowedGrammar;
   words: Word[];
   /** 학생에게는 승인된 문장만 전달됩니다. */
   sentences: Sentence[];
@@ -622,7 +624,7 @@ export const studentHomeworkQuery = (homeworkId: string) =>
               () =>
                 supabase
                   .from("word_sentence_links")
-                  .select("id,word_id,form,form_kind,method,status,score,bank_sentences(text,translation,source,unit)")
+                  .select("id,word_id,form,form_kind,grammar_tags,method,status,score,bank_sentences(text,translation,source,unit)")
                   .in("word_id", ids)
                   .eq("status", "approved")
                   .order("score", { ascending: false }),
@@ -634,6 +636,7 @@ export const studentHomeworkQuery = (homeworkId: string) =>
         return {
           homework: toHomework(h, cls?.name ?? ""),
           set: toSet(set),
+          allowed,
           words: words.map(toWord),
           sentences: visibleToStudents(links.map(toSentence)).map((s) => ({ ...s, formLearned: isFormAllowed(s.formKind, allowed.kinds) })),
         };
