@@ -22,3 +22,10 @@ export function improvementValues(data: ImprovementCounts) {
     minutes: Number.isFinite(start) && Number.isFinite(end) && end >= start ? Math.round((end - start) / 6000) / 10 : null,
   };
 }
+
+export const aiQualitySchema = z.object({ generated: z.number(), discarded: z.number(), filtered: z.number(), approvedAi: z.number(), editedApprovedAi: z.number() });
+export type AIQualityCounts = z.infer<typeof aiQualitySchema>;
+/** Share of approved AI examples a teacher edited before approving; null with no approved AI examples. */
+export function editedRate(c: Pick<AIQualityCounts, 'approvedAi' | 'editedApprovedAi'>): number | null {
+  return c.approvedAi ? Math.round((c.editedApprovedAi / c.approvedAi) * 100) : null;
+}

@@ -17,3 +17,9 @@ describe('개선 지표 계산', () => {
     expect(parseQuizAnswers({ answers: [answer] }).answers[0]?.finalCorrect).toBeUndefined();
   });
 });
+
+import { editedRate } from '@/lib/improvement';
+describe('교사가 고친 예문 비율', () => {
+  it('승인된 AI 예문 중 고친 비율', () => { expect(editedRate({ approvedAi: 4, editedApprovedAi: 1 })).toBe(25); });
+  it('승인된 AI 예문이 없으면 기록 없음', () => { expect(editedRate({ approvedAi: 0, editedApprovedAi: 0 })).toBeNull(); });
+});

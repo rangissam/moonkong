@@ -92,6 +92,20 @@
       "when": 1796984084531,
       "tag": "0012_allowed_grammar_units",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796984530351,
+      "tag": "0013_ai_quality_metrics",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796984678870,
+      "tag": "0014_revoke_trigger_fn_execute",
+      "breakpoints": true
     }
   ]
 }

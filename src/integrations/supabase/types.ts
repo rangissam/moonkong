@@ -643,6 +643,7 @@ export type Database = {
         Row: {
           approved_at: string | null
           created_at: string
+          edited_at: string | null
           form: string
           form_kind: string | null
           grammar_tags: string[]
@@ -657,6 +658,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           created_at?: string
+          edited_at?: string | null
           form: string
           form_kind?: string | null
           grammar_tags?: string[]
@@ -670,6 +672,7 @@ export type Database = {
         Update: {
           approved_at?: string | null
           created_at?: string
+          edited_at?: string | null
           form?: string
           form_kind?: string | null
           grammar_tags?: string[]
@@ -804,6 +807,7 @@ export type Database = {
         Args: { target_attempt_id: string }
         Returns: string
       }
+      get_ai_quality_metrics: { Args: { target_set_id: string }; Returns: Json }
       get_improvement_metrics: {
         Args: { target_set_id: string }
         Returns: Json

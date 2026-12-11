@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/app/states';
 import { FilterBar, matchesFilter } from '@/components/app/filter-bar';
 import { teacherSetsQuery } from '@/lib/catalog';
-import { improvementQuery } from '@/lib/improvement-queries';
-import { improvementValues } from '@/lib/improvement';
+import { aiQualityQuery, improvementQuery } from '@/lib/improvement-queries';
+import { editedRate, improvementValues } from '@/lib/improvement';
 import { usePreviewState } from '@/lib/preview-state';
 
 export const Route = createFileRoute('/_authenticated/teacher/improvement')({
@@ -59,6 +59,17 @@ function ImprovementPage() {
 function MetricCard({ label, value, description }: { label: string; value: string; description: string }) {
   return <section aria-label={label} className="rounded-3xl border bg-card p-6 shadow-[var(--shadow-soft)]"><h2 className="text-sm font-semibold text-muted-foreground">{label}</h2><p className="mt-3 text-3xl font-extrabold tracking-tight text-foreground">{value}</p><p className="mt-3 text-sm text-muted-foreground">{description}</p></section>;
 }
+function AIQuality({ setId }: { setId: string }) {
+  const state = usePreviewState();
+  const q = useQuery(aiQualityQuery(setId, state));
+  if (q.isPending) return <LoadingState rows={1} label="AI 예문 지표를 계산하는 중이에요" />;
+  if (q.isError) return <ErrorState title="AI 예문 지표를 불러오지 못했어요" onRetry={() => void q.refetch()} />;
+  const d = q.data; const rate = editedRate(d);
+  return <div className="grid gap-4 sm:grid-cols-2">
+    <MetricCard label="범위 밖으로 걸러진 예문 수" value={`${d.filtered}개`} description={`'다른 쓰임 만들기'에서 허용 문법 밖이거나 배우지 않은 형태라 버린 예문이에요. 통과 ${d.generated}개 · 버린 예문 전체 ${d.discarded}개.`} />
+    <MetricCard label="교사가 고친 예문 비율" value={rate === null ? '기록 없음' : `${rate}%`} description={`승인된 AI 예문 ${d.approvedAi}개 중 승인 전에 고친 ${d.editedApprovedAi}개예요. 고친 기록은 이번 업데이트부터 쌓여요.`} />
+  </div>;
+}
 function Metrics({ setId }: { setId: string }) {
   const state = usePreviewState();
   const query = useQuery(improvementQuery(setId, state));
@@ -78,6 +89,7 @@ function Metrics({ setId }: { setId: string }) {
       <MetricCard label="의미 검색" value={`${data.semanticCount}개`} description="교사가 선택하여 승인한 의미 검색 연결 수예요." />
       <MetricCard label="AI 예문" value={`${data.aiCount}개`} description="교사가 승인한 AI 예문 연결만 세어요." />
     </div>
+    <AIQuality setId={setId} />
     {values.minutes === null && <p className="text-sm text-muted-foreground">최초 문장 찾기 기록과 그 이후의 승인 연결이 모두 있어야 시간이 표시돼요. 과거의 시작 시각은 추정하지 않아요.</p>}
     <h2 className="text-lg font-bold">학생 퀴즈 지표</h2>
     {!data.attempts ? <EmptyState title="아직 학생 기록이 없어요" description="이 세트의 문장 빈칸 퀴즈 제출 기록이 쌓이면 정답률이 표시돼요." /> : <>
