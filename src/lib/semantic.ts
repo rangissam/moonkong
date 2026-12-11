@@ -6,7 +6,7 @@ export function semanticQuery(word: string, meaning: string, pos: string) {
 }
 
 export function resolveSemanticForm(text: string, word: string, entered: string) {
-  const form = findWordForm(text, word) ?? entered.trim();
+  const form = entered.trim() || findWordForm(text, word);
   if (!form) throw new Error('문장 속 단어 형태를 입력해 주세요.');
   const escaped = form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const match = text.match(new RegExp(`(?<![A-Za-z])${escaped}(?![A-Za-z])`, 'i'));

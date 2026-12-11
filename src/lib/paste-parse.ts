@@ -49,7 +49,7 @@ export function parseSentenceLines(raw: string): ParseResult<ParsedSentence> {
 
 export interface LinkCandidate { wordId: string; sentenceId: string; form: string; score: number }
 
-/** 글자 일치 연결: 원형 그대로면 1점, 규칙 변화형이면 0.8점. */
+/** 글자 일치 연결: 원형 그대로면 1점, 규칙·불규칙 변화형(went 등)이면 0.8점. */
 export function exactMatchLinks(
   words: { id: string; word: string }[],
   sentences: { id: string; text: string }[],

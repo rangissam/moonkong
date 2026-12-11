@@ -8,6 +8,6 @@ describe('semantic search rules',()=>{
   it('approves only manual semantic links',()=>{expect(semanticLinkValues('approved','went',.8)).toEqual({method:'semantic',status:'approved',form:'went',score:.8});});
   it('rejects without requiring a form',()=>{expect(semanticLinkValues('rejected','',.8)).toEqual({method:'semantic',status:'rejected',form:'',score:.8});});
   it('uses existing regular-form detection',()=>{expect(resolveSemanticForm('He studies hard.','study','')).toBe('studies');});
-  it('requires a teacher form for irregular verbs',()=>{expect(()=>resolveSemanticForm('She went home.','go','')).toThrow(); expect(resolveSemanticForm('She went home.','go','went')).toBe('went');});
+  it('detects irregular verb forms',()=>{expect(resolveSemanticForm('She went home.','go','')).toBe('went'); expect(resolveSemanticForm('She went home.','go','went')).toBe('went');});
   it('rejects an absent or partial form',()=>{expect(()=>resolveSemanticForm('She went home.','go','gone')).toThrow(); expect(()=>resolveSemanticForm('She went home.','go','wen')).toThrow();});
 });

@@ -1,3 +1,4 @@
+import { irregularFormsOf } from "./word-forms";
 const TOKEN_RE = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
 const SUFFIXES = ["s", "es", "d", "ed", "ing", "er", "est", "ly", "ies", "ied", "ier", "iest"];
 
@@ -23,6 +24,9 @@ export function findWordForm(sentence: string, word: string): string | null {
   const tokens = sentence.match(TOKEN_RE) ?? [];
   const exact = tokens.find((t) => t.toLowerCase() === target);
   if (exact) return exact;
+  const irregular = irregularFormsOf(target);
+  const irr = tokens.find((t) => irregular.includes(t.toLowerCase()));
+  if (irr) return irr;
   const lastChar = target.slice(-1);
   const stems = [target];
   if (target.endsWith("e")) stems.push(target.slice(0, -1));
