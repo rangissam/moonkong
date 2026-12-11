@@ -8,6 +8,7 @@ import { HighlightedSentence } from "@/components/app/highlighted-sentence";
 import { SourceBadge } from "@/components/app/labels";
 import { BackSection, FormsSection, GrammarBadges } from "@/components/app/word-back";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
+import { MeaningCheck } from "@/components/app/meaning-check";
 import { partOfSpeechLabel } from "@/lib/labels";
 import { homeworkKeys, studentHomeworkQuery } from "@/lib/homeworks";
 import { recordCardSeen, finishCardStudy } from "@/lib/secure-learning";
@@ -90,6 +91,7 @@ function StudyPage() {
       </div>
 
       {!flipped ? (
+        <>
         <button
           type="button"
           onClick={() => setFlipped(true)}
@@ -100,6 +102,8 @@ function StudyPage() {
           <span lang="en" className="font-en mt-2 text-5xl font-bold">{word.word}</span>
           <span className="mt-8 inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground"><RotateCcw className="size-3.5" /> 눌러서 뜻과 문장 보기</span>
         </button>
+        <MeaningCheck key={word.id} wordId={word.id} />
+        </>
       ) : (
         <div className="mt-6 flex min-h-[22rem] w-full flex-col rounded-[2rem] border-2 border-primary/30 bg-card p-5 shadow-[var(--shadow-soft)] sm:p-8">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">

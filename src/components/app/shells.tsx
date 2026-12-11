@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { BarChart3, BookOpenCheck, Layers, LogOut, Library, School, TrendingUp, UserRound } from "lucide-react";
+import { BarChart3, BookOpenCheck, Layers, LogOut, Library, MessageSquareQuote, School, TrendingUp, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "./brand";
 import { PreviewSwitcher } from "./preview-switcher";
@@ -15,6 +15,7 @@ const teacherNav = [
   { to: "/teacher/results", label: "숙제 결과", icon: BarChart3 },
   { to: "/teacher/grammar", label: "문법 범위", icon: BookOpenCheck },
   { to: "/teacher/improvement", label: "개선 지표", icon: TrendingUp },
+  { to: "/teacher/evidence", label: "왜 만들었나요?", icon: MessageSquareQuote },
 ] as const;
 
 export function TeacherShell({ me, children }: { me: Me; children: ReactNode }) {
