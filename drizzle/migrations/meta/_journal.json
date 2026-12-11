@@ -71,6 +71,20 @@
       "when": 1796983229523,
       "tag": "0009_grammar_scope_word_forms",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796983724384,
+      "tag": "0010_ai_other_usage_examples",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796983742797,
+      "tag": "0011_ai_logs_index",
+      "breakpoints": true
     }
   ]
 }

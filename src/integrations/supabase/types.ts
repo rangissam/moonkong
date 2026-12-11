@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_generation_logs: {
+        Row: {
+          accepted: number
+          created_at: string
+          discarded: NonNullable<Json>
+          id: string
+          teacher_id: string
+          word_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted: number
+          created_at?: string
+          discarded?: NonNullable<Json>
+          id?: string
+          teacher_id: string
+          word_id: string
+        }
+        Update: {
+          accepted?: number
+          created_at?: string
+          discarded?: NonNullable<Json>
+          id?: string
+          teacher_id?: string
+          word_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_generation_logs_word_id_fkey"
+            columns: ["word_id"]
+            isOneToOne: false
+            referencedRelation: "words"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bank_sentences: {
         Row: {
           created_at: string
@@ -609,6 +645,7 @@ export type Database = {
           created_at: string
           form: string
           form_kind: string | null
+          grammar_tags: string[]
           id: string
           method: string
           score: number
@@ -622,6 +659,7 @@ export type Database = {
           created_at?: string
           form: string
           form_kind?: string | null
+          grammar_tags?: string[]
           id?: string
           method: string
           score?: number
@@ -634,6 +672,7 @@ export type Database = {
           created_at?: string
           form?: string
           form_kind?: string | null
+          grammar_tags?: string[]
           id?: string
           method?: string
           score?: number
@@ -822,6 +861,10 @@ export type Database = {
       }
       record_sentence_search: {
         Args: { target_set_id: string }
+        Returns: undefined
+      }
+      save_ai_examples: {
+        Args: { discarded: Json; examples: Json; target_word_id: string }
         Returns: undefined
       }
       save_ai_sentence_pair: {

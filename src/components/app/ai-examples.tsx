@@ -18,18 +18,18 @@ export function AIExampleGenerator({ word, grade }: { word: Word; grade: Grade }
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: () => generate({ data: { wordId: word.id, word: word.word, meaning: word.meaning, partOfSpeech: word.partOfSpeech, grade } }),
-    onSuccess: async () => {
+    onSuccess: async (r) => {
       await queryClient.invalidateQueries({ queryKey: ['catalog'] });
-      toast.success('AI 예문 2개를 만들었어요. 확인 후 승인해 주세요.');
+      toast.success(`다른 쓰임 예문 ${r.added}개를 만들었어요. 고친 뒤 승인해 주세요.`, { description: r.discarded.length ? `규칙에 맞지 않아 버린 예문 ${r.discarded.length}개: ${[...new Set(r.discarded.map(d => d.reason))].join(', ')}` : undefined });
     },
   });
   return <div className="basis-full space-y-3">
     <Button variant="outline" size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
       {mutation.isPending ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <WandSparkles />}
-      {mutation.isPending ? '예문 만드는 중…' : 'AI 예문 만들기'}
+      {mutation.isPending ? '예문 만드는 중…' : '다른 쓰임 만들기'}
     </Button>
-    {mutation.isPending && <LoadingState rows={2} label="AI 예문을 만들고 있어요" />}
-    {mutation.isError && <ErrorState title="예문을 만들지 못했어요. 다시 시도해 주세요" onRetry={() => mutation.mutate()} />}
+    {mutation.isPending && <LoadingState rows={2} label="다른 쓰임 예문을 만들고 검사하고 있어요" />}
+    {mutation.isError && <ErrorState title={mutation.error.message || "예문을 만들지 못했어요. 다시 시도해 주세요"} onRetry={() => mutation.mutate()} />}
   </div>;
 }
 

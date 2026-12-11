@@ -1,0 +1,1 @@
+CREATE INDEX ON public.ai_generation_logs (word_id); CREATE INDEX ON public.ai_generation_logs (teacher_id, created_at desc);

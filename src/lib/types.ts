@@ -38,6 +38,8 @@ export interface Sentence {
   formKind?: string | null;
   /** False when the form uses grammar the student has not learned yet. */
   formLearned?: boolean;
+  /** Grammar items the AI reported for this example (allowed-list names). */
+  grammarTags?: string[];
 }
 
 export interface Homework {

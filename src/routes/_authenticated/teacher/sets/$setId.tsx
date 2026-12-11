@@ -176,6 +176,7 @@ function LinkItem({ s, onDelete }: { s: Sentence; onDelete: () => void }) {
         {s.method && <span className="text-xs text-muted-foreground">{METHOD_LABEL[s.method]} · 점수 {Math.round((s.score ?? 0) * 100)}</span>}
       </div>
       <HighlightedSentence text={s.text} form={s.answerForm} className="mt-3" />
+      {!!s.grammarTags?.length && <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="쓴 문법">{s.grammarTags.map(g => <li key={g} className="rounded-full bg-ai/10 px-2 py-0.5 text-xs font-semibold text-ai">{g}</li>)}</ul>}
       {s.translation && <p className="mt-1 text-sm text-muted-foreground">{s.translation}</p>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">문장 속 형태: <b lang="en" className="font-en text-foreground">{s.answerForm}</b></span>

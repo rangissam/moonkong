@@ -17,7 +17,7 @@ export interface BankRow {
 
 type SetRow = { id: string; title: string; grade: number; unit: number; description: string };
 type WordRow = { id: string; set_id: string; word: string; meaning: string; part_of_speech: string };
-type LinkRow = { id: string; word_id: string; sentence_id: string; method: string; form: string; score: number; status: string;
+type LinkRow = { id: string; word_id: string; sentence_id: string; method: string; form: string; score: number; status: string; grammar_tags?: string[] | null;
   bank_sentences: { text: string; translation: string; source: string; unit: number | null } | null };
 
 const toSet = (s: SetRow): WordSet => ({ id: s.id, title: s.title, grade: s.grade as Grade, unit: s.unit, description: s.description });
@@ -26,6 +26,7 @@ const toSentence = (l: LinkRow): Sentence => ({
   id: l.id, sentenceId: l.sentence_id, wordId: l.word_id, text: l.bank_sentences?.text ?? "", translation: l.bank_sentences?.translation ?? "",
   answerForm: l.form, source: l.method === "ai" ? "ai" : (l.bank_sentences?.source as "textbook" | "ai") ?? "textbook",
   unit: l.bank_sentences?.unit ?? null, status: l.status as SentenceStatus, method: l.method as LinkMethod, score: l.score,
+  grammarTags: l.grammar_tags ?? [],
 });
 
 function fail(message: string): never { throw new Error(message); }
@@ -34,7 +35,7 @@ async function myId() {
   return user?.id ?? fail("로그인이 필요해요.");
 }
 
-const LINK_SELECT = "id,word_id,sentence_id,method,form,score,status,bank_sentences(text,translation,source,unit)";
+const LINK_SELECT = "id,word_id,sentence_id,method,form,score,status,grammar_tags,bank_sentences(text,translation,source,unit)";
 
 async function loadAll() {
   const uid = await myId();
