@@ -114,7 +114,8 @@ function StudyPage() {
                 wordSentences.map((s) => (
                   <div key={s.id} className="rounded-2xl bg-muted/60 p-4">
                     <SourceBadge source={s.source} unit={s.unit} />
-                    <HighlightedSentence text={s.text} form={s.answerForm} className="mt-2" />
+                    <HighlightedSentence text={s.text} form={s.answerForm} unlearned={s.formLearned === false} className={cn("mt-2", s.formLearned === false && "text-muted-foreground/70")} />
+                    {s.formLearned === false && <p className="mt-1 text-xs font-semibold text-muted-foreground">아직 배우지 않은 형태</p>}
                     {s.translation && <p className="mt-1 text-sm text-muted-foreground">{s.translation}</p>}
                   </div>
                 ))

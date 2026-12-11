@@ -139,6 +139,55 @@ export type Database = {
         }
         Relationships: []
       }
+      grammar_defaults: {
+        Row: {
+          code: string
+          grade: number
+          unit: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          grade: number
+          unit: number
+        }
+        Update: {
+          code?: string
+          grade?: number
+          unit?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grammar_defaults_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "grammar_points"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      grammar_points: {
+        Row: {
+          code: string
+          name: string
+          sort: number
+          unlocks: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          name: string
+          sort?: number
+          unlocks?: string[]
+        }
+        Update: {
+          code?: string
+          name?: string
+          sort?: number
+          unlocks?: string[]
+        }
+        Relationships: []
+      }
       homework_submissions: {
         Row: {
           answers: NonNullable<Json>
@@ -233,6 +282,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      irregular_verbs: {
+        Row: {
+          base: string
+          past: string
+          past_participle: string
+        }
+        ComputedFields: never
+        Insert: {
+          base: string
+          past: string
+          past_participle: string
+        }
+        Update: {
+          base?: string
+          past?: string
+          past_participle?: string
+        }
+        Relationships: []
       }
       learning_records: {
         Row: {
@@ -451,6 +519,52 @@ export type Database = {
           },
         ]
       }
+      teacher_grammar_setup: {
+        Row: {
+          created_at: string
+          teacher_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          teacher_id: string
+        }
+        Update: {
+          created_at?: string
+          teacher_id?: string
+        }
+        Relationships: []
+      }
+      teacher_grammar_units: {
+        Row: {
+          code: string
+          grade: number
+          teacher_id: string
+          unit: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          grade: number
+          teacher_id: string
+          unit: number
+        }
+        Update: {
+          code?: string
+          grade?: number
+          teacher_id?: string
+          unit?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_grammar_units_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "grammar_points"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       teacher_signup_codes: {
         Row: {
           code: string
@@ -494,6 +608,7 @@ export type Database = {
           approved_at: string | null
           created_at: string
           form: string
+          form_kind: string | null
           id: string
           method: string
           score: number
@@ -506,6 +621,7 @@ export type Database = {
           approved_at?: string | null
           created_at?: string
           form: string
+          form_kind?: string | null
           id?: string
           method: string
           score?: number
@@ -517,6 +633,7 @@ export type Database = {
           approved_at?: string | null
           created_at?: string
           form?: string
+          form_kind?: string | null
           id?: string
           method?: string
           score?: number
@@ -632,6 +749,14 @@ export type Database = {
           text: string
         }[]
       }
+      classify_word_form: {
+        Args: { base_word: string; part_of_speech: string; word_form: string }
+        Returns: string
+      }
+      ensure_teacher_grammar: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       finish_card_study: {
         Args: { target_homework_id: string }
         Returns: undefined
@@ -707,6 +832,9 @@ export type Database = {
         Args: { _sentence_id: string; _user_id: string }
         Returns: boolean
       }
+      set_allowed_grammar: { Args: { target_set_id: string }; Returns: Json }
+      set_form_kinds: { Args: { target_set_id: string }; Returns: string[] }
+      set_grammar_codes: { Args: { target_set_id: string }; Returns: string[] }
       start_quiz_attempt: {
         Args: { target_homework_id: string }
         Returns: Json

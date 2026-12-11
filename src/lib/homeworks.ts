@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { mockFetch } from "./preview-state";
 import { type LearningRecord } from "./learning-records";
 import { visibleToStudents } from "./quiz";
+import { fetchAllowedGrammar } from "./grammar";
+import { isFormAllowed } from "./word-forms";
 import type { Grade, Homework, LinkMethod, QuizAnswerRecord, Sentence, SentenceStatus, StudentResult, Word, WordSet } from "./types";
 
 // 교사·학생의 실제 숙제 데이터 (Lovable Cloud). 화면 모양은 예시 데이터 시절과 같다.
@@ -40,7 +42,7 @@ type MemberRow = { class_id: string; student_id: string };
 type ProfileRow = { id: string; display_name: string };
 type SubmissionRow = { id: string; homework_id: string; student_id: string; score: number; total: number; created_at: string; answers: unknown };
 type LinkRow = {
-  id: string; word_id: string; form: string; method: string; status: string; score: number;
+  id: string; word_id: string; form: string; method: string; status: string; score: number; form_kind?: string | null;
   bank_sentences: { text: string; translation: string; source: string; unit: number | null } | null;
 };
 
@@ -60,6 +62,7 @@ const toSentence = (l: LinkRow): Sentence => ({
   unit: l.bank_sentences?.unit ?? null,
   status: l.status as SentenceStatus,
   method: l.method as LinkMethod,
+  formKind: l.form_kind ?? null,
 });
 
 // ---------- 순수 규칙 (테스트 대상) ----------
@@ -619,7 +622,7 @@ export const studentHomeworkQuery = (homeworkId: string) =>
               () =>
                 supabase
                   .from("word_sentence_links")
-                  .select("id,word_id,form,method,status,score,bank_sentences(text,translation,source,unit)")
+                  .select("id,word_id,form,form_kind,method,status,score,bank_sentences(text,translation,source,unit)")
                   .in("word_id", ids)
                   .eq("status", "approved")
                   .order("score", { ascending: false }),
@@ -627,11 +630,12 @@ export const studentHomeworkQuery = (homeworkId: string) =>
             )
           : [];
 
+        const allowed = await fetchAllowedGrammar(set.id);
         return {
           homework: toHomework(h, cls?.name ?? ""),
           set: toSet(set),
           words: words.map(toWord),
-          sentences: visibleToStudents(links.map(toSentence)),
+          sentences: visibleToStudents(links.map(toSentence)).map((s) => ({ ...s, formLearned: isFormAllowed(s.formKind, allowed.kinds) })),
         };
       }, null),
   });
@@ -709,7 +713,7 @@ export const studentResultQuery = (homeworkId: string) =>
       }, null),
   });
 
-export interface ExcludedQuizWord { wordId: string; word: string; reason: "no-approved" | "form-missing" }
+export interface ExcludedQuizWord { wordId: string; word: string; reason: "no-approved" | "form-missing" | "not-learned" }
 /** 승인 문장이 없거나 문장 속 형태를 찾지 못해 퀴즈에서 빠지는 단어 (서버의 출제 규칙과 같다). */
 export const quizExcludedWordsQuery = (setId: string) => queryOptions({
   queryKey: [...homeworkKeys.all, "quiz-excluded", setId],

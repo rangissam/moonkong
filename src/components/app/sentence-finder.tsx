@@ -1,3 +1,4 @@
+import { classifyForm, formKindLabel } from '@/lib/word-forms';
 import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -54,13 +55,13 @@ function FinderContent({ word }: { word: SetDetail['words'][number] }) {
         {!exact.length ? <EmptyState title="글자 일치로 연결된 문장이 없어요" /> : <ul className="space-y-3">{exact.map(s=><li key={s.id} className="rounded-xl border p-4"><SourceBadge source={s.source} unit={s.unit} /><HighlightedSentence text={s.text} form={s.answerForm} className="mt-3" />{s.translation&&<p className="mt-2 text-sm text-muted-foreground">{s.translation}</p>}</li>)}</ul>}
       </section>
       <section className="min-w-0 md:border-l md:pl-6"><h3 className="mb-4 font-bold">의미 검색 후보</h3>
-        {query.isPending ? <div role="status" aria-label="문장 검색 중"><LoadingState rows={3} /></div> : query.isError ? <ErrorState title="문장을 찾지 못했어요" onRetry={()=>void query.refetch()} /> : !candidates.length ? <EmptyState title="교과서 문장에서 찾지 못했어요. AI 예문을 만들까요?" /> : <ul className="space-y-3">{candidates.map(c=><CandidateItem key={c.id} candidate={c} word={word.word} busy={mutation.isPending} onSave={(status,form)=>mutation.mutate({sentenceId:c.id,status,form,score:c.score})} />)}</ul>}
+        {query.isPending ? <div role="status" aria-label="문장 검색 중"><LoadingState rows={3} /></div> : query.isError ? <ErrorState title="문장을 찾지 못했어요" onRetry={()=>void query.refetch()} /> : !candidates.length ? <EmptyState title="교과서 문장에서 찾지 못했어요. AI 예문을 만들까요?" /> : <ul className="space-y-3">{candidates.map(c=><CandidateItem key={c.id} candidate={c} word={word.word} pos={word.partOfSpeech} busy={mutation.isPending} onSave={(status,form)=>mutation.mutate({sentenceId:c.id,status,form,score:c.score})} />)}</ul>}
       </section>
     </div>
   </DialogContent>;
 }
 
-function CandidateItem({candidate:c,word,busy,onSave}:{candidate:Candidate;word:string;busy:boolean;onSave:(status:'approved'|'rejected',form:string)=>void}) {
+function CandidateItem({candidate:c,word,pos='',busy,onSave}:{candidate:Candidate;word:string;pos?:string;busy:boolean;onSave:(status:'approved'|'rejected',form:string)=>void}) {
   const detected=findWordForm(c.text,word);
   const [entered,setEntered]=useState('');
   const form=detected??entered;
@@ -69,6 +70,7 @@ function CandidateItem({candidate:c,word,busy,onSave}:{candidate:Candidate;word:
     <HighlightedSentence text={c.text} form={form} className="mt-3" />
     {c.translation&&<p className="mt-2 text-sm text-muted-foreground">{c.translation}</p>}
     {detected ? <p className="mt-3 text-xs text-muted-foreground">문장 속 형태: <b lang="en">{detected}</b></p> : <div className="mt-3"><label htmlFor={`form-${c.id}`} className="text-xs font-semibold">문장 속 단어 형태</label><Input id={`form-${c.id}`} value={entered} onChange={e=>setEntered(e.target.value)} maxLength={100} placeholder="예: went" lang="en" className="mt-1" /></div>}
+    {formKindLabel(classifyForm(word,form,pos))&&<p className="mt-2 text-xs font-semibold text-primary">형태 종류: {formKindLabel(classifyForm(word,form,pos))}</p>}
     <div className="mt-3 flex justify-end gap-2"><Button variant="ghost" size="sm" disabled={busy} onClick={()=>onSave('rejected','')}><X /> 제외</Button><Button size="sm" disabled={busy||!form.trim()} onClick={()=>onSave('approved',form)}><LinkIcon /> 연결</Button></div>
   </li>;
 }

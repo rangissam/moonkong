@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { HighlightedSentence } from "@/components/app/highlighted-sentence";
 import { LevelTag, SourceBadge, StatusBadge } from "@/components/app/labels";
 import { PageHeader } from "@/components/app/page-header";
+import { AllowedGrammar } from "@/components/app/allowed-grammar";
 import { ApproveButtons } from "@/components/app/sentence-actions";
 import { EmptyState, ErrorState, LoadingState } from "@/components/app/states";
 import { partOfSpeechLabel } from "@/lib/labels";
@@ -77,6 +78,7 @@ function SetDetailPage() {
         description={set.description}
         actions={<NewHomeworkDialog fixedSetId={set.id} defaultTitle={`${set.title} 숙제`} />}
       />
+      <AllowedGrammar setId={set.id} />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">

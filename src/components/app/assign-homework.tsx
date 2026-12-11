@@ -115,7 +115,7 @@ export function NewHomeworkDialog({ fixedSetId, defaultTitle = "", }: { fixedSet
                 <p className="font-semibold">퀴즈에서 빠지는 단어 {excluded.data.length}개</p>
                 <ul className="mt-1 max-h-32 space-y-0.5 overflow-y-auto">
                   {excluded.data.map((w) => (
-                    <li key={w.wordId}><span lang="en" className="font-en font-semibold">{w.word}</span> · {w.reason === "no-approved" ? "승인된 문장이 없어요" : "문장에서 형태를 찾을 수 없어요"}</li>
+                    <li key={w.wordId}><span lang="en" className="font-en font-semibold">{w.word}</span> · {w.reason === "no-approved" ? "승인된 문장이 없어요" : w.reason === "not-learned" ? "아직 배우지 않은 형태예요" : "문장에서 형태를 찾을 수 없어요"}</li>
                   ))}
                 </ul>
               </div>

@@ -34,6 +34,10 @@ export interface Sentence {
   method?: LinkMethod;
   score?: number;
   sentenceId?: string;
+  /** Grammar form kind decided by rules (word-forms.ts); null when no rule applies. */
+  formKind?: string | null;
+  /** False when the form uses grammar the student has not learned yet. */
+  formLearned?: boolean;
 }
 
 export interface Homework {
