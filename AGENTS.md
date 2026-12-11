@@ -50,7 +50,7 @@ use the editor.
 - '다른 쓰임' AI examples (`ai-examples.functions.ts`): 3 per run, each checked by tags, a second AI grammar listing and `checkUsageExample`; failures discarded, up to 2 retries, logged in `ai_generation_logs`; saved pending with `grammar_tags` via `save_ai_examples`. Why: only learned grammar, teacher approval before students.
 - Every teacher always has at least one class: `ClassCodeBanner` in `TeacherShell` calls `ensureTeacherClass()` (once per session) and shows the join code at the top. `NewHomeworkDialog` in `components/app/assign-homework.tsx` is shared by the results page and set detail. Why: students need a code before any homework flow works.
 - Improvement metrics use owner-checked database RPCs and `improvement-queries.ts` (catalog keys); `improvement.ts` holds tested arithmetic. Why: aggregate all stored attempts without API row limits or cross-teacher access.
-- Search clicks record the first set timestamp before opening SentenceFinder; approved-link triggers track the last connection. Missing historical starts and retry outcomes remain unknown. Why: never estimate improvement metrics.
+- Search clicks record first set timestamp; approved-link triggers track last connection; unknown history stays unknown. Why: never estimate metrics.
 - Quiz answers persist optional `finalCorrect` before wrong-answer review; improvement retry rates exclude legacy records lacking it. Why: distinguish base-form retries from later review without changing existing scoring.
 
 - Shared branding lives in `components/app/brand.tsx`; mascot media uses a CDN asset pointer and its cropped favicon stays in `public`. Why: keep headers and the landing illustration consistent without shipping large media in the repo.
@@ -59,4 +59,4 @@ use the editor.
 - Word forms are classified by rules + irregular verb list in `src/lib/word-forms.ts`, mirrored by DB `classify_word_form`/`irregular_verbs`; keep both lists identical. `word_sentence_links.form_kind` is set by trigger. Why: forms are never decided by AI and the quiz filter must match the card UI.
 - Allowed grammar per set = unit 0 + earlier grades + units 1..set unit (`set_grammar_codes`, mirrored by `allowedGrammarCodes`), from the teacher's `teacher_grammar_units` once set up, else `grammar_defaults`. AI examples outside it are rejected; quizzes skip unlearned forms; cards dim them. Why: students only meet grammar they have learned.
 - `word-forms.ts` `generateForms`/`FORM_GRAMMAR` (names = `grammar_points.name`); exact links also match irregular forms. Why: rule-based forms only.
-- Card back and teacher word card share `components/app/word-back.tsx` (교과서 문장 / 다른 쓰임 max 3 for students / 형태); grammar badges use `set_allowed_grammar` grade/unit. Why: one layout for both views.
+- `word-back.tsx` sections shared by card back and teacher word card. Why: one layout.
